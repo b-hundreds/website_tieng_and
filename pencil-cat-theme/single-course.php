@@ -11,59 +11,28 @@ while ( have_posts() ) :
 	the_post();
 	$course_id = get_the_ID();
 	
-	// Fetch Metadata
-	$duration      = get_post_meta( $course_id, '_course_duration', true );
-	$difficulty    = get_post_meta( $course_id, '_course_difficulty', true );
-	$tier          = get_post_meta( $course_id, '_course_membership_tier', true );
-	$instructor_id = get_post_meta( $course_id, '_course_instructor', true );
+	// Fetch Metadata using LMS Compatibility Layer
+	$duration      = pencil_cat_get_course_duration( $course_id );
+	$difficulty    = pencil_cat_get_course_difficulty( $course_id );
+	$tier          = pencil_cat_get_course_membership_tier( $course_id );
+	$instructor    = pencil_cat_get_course_instructor_details( $course_id );
 	
-	// Format labels
-	$diff_label = 'Easy-peasy 🐾';
-	if ( $difficulty == 'medium' ) { $diff_label = 'Medium-mew 🚀'; }
-	elseif ( $difficulty == 'hard' ) { $diff_label = 'Hard-claw 🔥'; }
+	$instructor_name = $instructor['name'];
+	$instructor_bio  = $instructor['bio'];
+	$instructor_img  = $instructor['image'];
 
-	// Get Instructor Details
-	$instructor_name = 'Dr. Kitty';
-	$instructor_bio  = 'Veteran IELTS teacher and whiskers expert.';
-	$instructor_img  = get_template_directory_uri() . '/assets/images/cat_teacher.png'; // default fallback
-	
-	if ( $instructor_id ) {
-		$instructor_post = get_post( $instructor_id );
-		if ( $instructor_post ) {
-			$instructor_name = $instructor_post->post_title;
-			$instructor_bio  = $instructor_post->post_content;
-			if ( has_post_thumbnail( $instructor_id ) ) {
-				$instructor_img = get_the_post_thumbnail_url( $instructor_id, 'thumbnail' );
-			}
-		}
-	}
-
-	// Query Course Lessons
-	$lessons_query = new WP_Query( array(
-		'post_type'      => 'lesson',
-		'posts_per_page' => -1,
-		'meta_key'       => '_lesson_course',
-		'meta_value'     => $course_id,
-		'orderby'        => 'menu_order',
-		'order'          => 'ASC',
-	) );
-	
-	$total_lessons = $lessons_query->found_posts;
+	// Query Course Lessons using LMS Compatibility Layer
+	$lesson_ids = pencil_cat_get_course_lessons( $course_id );
+	$total_lessons = count( $lesson_ids );
 	
 	// Check user enrollment and progress
 	$user_id = get_current_user_id();
-	$completed_lessons = get_user_meta( $user_id, '_ielts_completed_lessons', true );
-	if ( ! is_array( $completed_lessons ) ) {
-		$completed_lessons = array();
-	}
 	
 	// Calc Completed in this course
 	$completed_in_course_count = 0;
-	if ( $lessons_query->have_posts() ) {
-		foreach ( $lessons_query->posts as $les ) {
-			if ( in_array( $les->ID, $completed_lessons ) ) {
-				$completed_in_course_count++;
-			}
+	foreach ( $lesson_ids as $lid ) {
+		if ( pencil_cat_is_lesson_completed( $lid, $user_id ) ) {
+			$completed_in_course_count++;
 		}
 	}
 	$progress_pct = $total_lessons > 0 ? round( ($completed_in_course_count / $total_lessons) * 100 ) : 0;
@@ -107,11 +76,10 @@ while ( have_posts() ) :
 
 				<div class="lessons-list" style="display: flex; flex-direction: column; gap: 15px;">
 					<?php 
-					if ( $lessons_query->have_posts() ) :
+					if ( ! empty( $lesson_ids ) ) :
 						$index = 1;
-						while ( $lessons_query->have_posts() ) : $lessons_query->the_post();
-							$lesson_id = get_the_ID();
-							$is_completed = in_array( $lesson_id, $completed_lessons );
+						foreach ( $lesson_ids as $lesson_id ) :
+							$is_completed = pencil_cat_is_lesson_completed( $lesson_id, $user_id );
 							$drip_days = intval( get_post_meta( $lesson_id, '_lesson_drip_days', true ) );
 							
 							// Check if dripped
@@ -139,9 +107,9 @@ while ( have_posts() ) :
 									<div>
 										<h3 style="font-size: 1.3rem; margin: 0;">
 											<?php if ( $is_dripped_locked ) : ?>
-												<span style="color:var(--pencil-gray);"><?php the_title(); ?></span> 🔒
+												<span style="color:var(--pencil-gray);"><?php echo get_the_title($lesson_id); ?></span> 🔒
 											<?php else : ?>
-												<a href="<?php the_permalink(); ?>" style="color: var(--charcoal); text-decoration: none;"><?php the_title(); ?></a>
+												<a href="<?php echo esc_url(get_permalink($lesson_id)); ?>" style="color: var(--charcoal); text-decoration: none;"><?php echo get_the_title($lesson_id); ?></a>
 											<?php endif; ?>
 										</h3>
 										<?php if ( $drip_days > 0 ) : ?>
@@ -161,13 +129,12 @@ while ( have_posts() ) :
 									<?php elseif ( $is_dripped_locked ) : ?>
 										<span class="sketch-btn disabled" style="font-size:0.9rem; padding: 4px 10px;">Locked ⏳</span>
 									<?php else : ?>
-										<a href="<?php the_permalink(); ?>" class="sketch-btn secondary" style="font-size: 0.95rem; padding: 6px 14px;">Learn 🐾</a>
+										<a href="<?php echo esc_url(get_permalink($lesson_id)); ?>" class="sketch-btn secondary" style="font-size: 0.95rem; padding: 6px 14px;">Learn 🐾</a>
 									<?php endif; ?>
 								</div>
 							</div>
 							<?php
-						endwhile;
-						wp_reset_postdata();
+						endforeach;
 					else :
 						?>
 						<p style="text-align: center; font-family: var(--font-hand); font-size: 1.2rem;">😿 No lessons uploaded yet for this IELTS route.</p>
@@ -184,7 +151,7 @@ while ( have_posts() ) :
 				<table style="width: 100%; border-collapse: collapse; font-family: var(--font-sans); font-size: 0.95rem;">
 					<tr style="border-bottom: 1px dashed #ddd;">
 						<td style="padding: 10px 0; font-weight: bold;">Difficulty:</td>
-						<td style="padding: 10px 0; text-align: right;"><?php echo esc_html($diff_label); ?></td>
+						<td style="padding: 10px 0; text-align: right;"><?php echo esc_html(ucfirst($difficulty)); ?></td>
 					</tr>
 					<tr style="border-bottom: 1px dashed #ddd;">
 						<td style="padding: 10px 0; font-weight: bold;">Duration:</td>

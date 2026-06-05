@@ -7,9 +7,13 @@
 
 get_header();
 
+$active_lms = pencil_cat_get_active_lms();
+$cat_taxonomy = ( $active_lms === 'tutorlms' ) ? 'course-category' : 'course_category';
+$level_taxonomy = 'course_level';
+
 // Fetch taxonomies for filters
-$categories = get_terms( array( 'taxonomy' => 'course_category', 'hide_empty' => false ) );
-$levels     = get_terms( array( 'taxonomy' => 'course_level', 'hide_empty' => false ) );
+$categories = get_terms( array( 'taxonomy' => $cat_taxonomy, 'hide_empty' => false ) );
+$levels     = ( $active_lms === 'tutorlms' ) ? array() : get_terms( array( 'taxonomy' => $level_taxonomy, 'hide_empty' => false ) );
 ?>
 
 <div style="display: grid; grid-template-columns: 300px 1fr; gap: 30px; margin-top: 20px;" class="archive-grid">
@@ -92,7 +96,7 @@ $levels     = get_terms( array( 'taxonomy' => 'course_level', 'hide_empty' => fa
 		<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 20px; border-bottom:3px solid var(--charcoal); padding-bottom: 10px;">
 			<h1 style="font-size: 2.5rem; margin:0;">Course Catalog 📚</h1>
 			<div style="font-family:var(--font-hand); font-size:1.4rem;" id="course-count-display">
-				Courses found: <?php echo esc_html( wp_count_posts( 'course' )->publish ); ?>
+				Courses found: <?php echo esc_html( wp_count_posts( pencil_cat_get_lms_post_type() )->publish ); ?>
 			</div>
 		</div>
 
@@ -105,7 +109,7 @@ $levels     = get_terms( array( 'taxonomy' => 'course_level', 'hide_empty' => fa
 		<div class="course-grid" id="course-list-container">
 			<?php
 			$args = array(
-				'post_type'      => 'course',
+				'post_type'      => pencil_cat_get_lms_post_type(),
 				'posts_per_page' => 12,
 				'post_status'    => 'publish',
 			);
@@ -113,9 +117,9 @@ $levels     = get_terms( array( 'taxonomy' => 'course_level', 'hide_empty' => fa
 
 			if ( $query->have_posts() ) :
 				while ( $query->have_posts() ) : $query->the_post();
-					$difficulty = get_post_meta( get_the_ID(), '_course_difficulty', true );
-					$tier       = get_post_meta( get_the_ID(), '_course_membership_tier', true );
-					$duration   = get_post_meta( get_the_ID(), '_course_duration', true );
+					$difficulty = pencil_cat_get_course_difficulty( get_the_ID() );
+					$tier       = pencil_cat_get_course_membership_tier( get_the_ID() );
+					$duration   = pencil_cat_get_course_duration( get_the_ID() );
 					
 					$diff_label = 'Easy-peasy 🐾';
 					if ( $difficulty == 'medium' ) { $diff_label = 'Medium-mew 🚀'; }

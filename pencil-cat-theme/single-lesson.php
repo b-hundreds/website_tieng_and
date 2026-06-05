@@ -10,31 +10,20 @@ get_header();
 while ( have_posts() ) :
 	the_post();
 	$lesson_id = get_the_ID();
-	$course_id = get_post_meta( $lesson_id, '_lesson_course', true );
+	$course_id = pencil_cat_get_lesson_course( $lesson_id );
 	
-	// Fetch video details and material links
-	$video_url = get_post_meta( $lesson_id, '_lesson_video_url', true );
-	$pdf_url   = get_post_meta( $lesson_id, '_lesson_pdf_url', true );
+	// Fetch video details and material links using LMS Compatibility layer
+	$video_url = pencil_cat_get_lesson_video_url( $lesson_id );
+	$pdf_url   = pencil_cat_get_lesson_pdf_url( $lesson_id );
 
 	// Generate secure signed stream URL
 	$secure_video_url = pencil_cat_get_secure_video_token($video_url);
 
-	// Query other lessons in the same course for the Focus Mode sidebar
-	$lessons_query = new WP_Query( array(
-		'post_type'      => 'lesson',
-		'posts_per_page' => -1,
-		'meta_key'       => '_lesson_course',
-		'meta_value'     => $course_id,
-		'orderby'        => 'menu_order',
-		'order'          => 'ASC',
-	) );
+	// Query other lessons in the same course for the Focus Mode sidebar using LMS Compatibility layer
+	$lesson_ids = pencil_cat_get_course_lessons( $course_id );
 
 	$user_id = get_current_user_id();
-	$completed_lessons = get_user_meta( $user_id, '_ielts_completed_lessons', true );
-	if ( ! is_array( $completed_lessons ) ) {
-		$completed_lessons = array();
-	}
-	$is_completed = in_array( $lesson_id, $completed_lessons );
+	$is_completed = pencil_cat_is_lesson_completed( $lesson_id, $user_id );
 	?>
 
 	<!-- Focus Mode Overlay Button & Switcher -->
@@ -122,24 +111,22 @@ while ( have_posts() ) :
 			
 			<div style="display: flex; flex-direction: column; gap: 10px;">
 				<?php 
-				if ( $lessons_query->have_posts() ) :
+				if ( ! empty( $lesson_ids ) ) :
 					$idx = 1;
-					while ( $lessons_query->have_posts() ) : $lessons_query->the_post();
-						$curr_les_id = get_the_ID();
-						$curr_completed = in_array( $curr_les_id, $completed_lessons );
+					foreach ( $lesson_ids as $curr_les_id ) :
+						$curr_completed = pencil_cat_is_lesson_completed( $curr_les_id, $user_id );
 						$active = ( $curr_les_id == $lesson_id );
 						?>
-						<a href="<?php the_permalink(); ?>" 
+						<a href="<?php echo esc_url(get_permalink($curr_les_id)); ?>" 
 						   style="display: flex; align-items: center; justify-content: space-between; padding: 10px; border: 2px solid var(--charcoal); border-radius: 8px; text-decoration: none; color: var(--charcoal); <?php echo $active ? 'background-color: var(--yellow-pencil); font-weight: bold; border-width: 3px;' : ''; ?> <?php echo $curr_completed ? 'background-color: var(--mint-pencil);' : ''; ?>">
 							<span style="font-size: 0.95rem; display: flex; align-items: center; gap: 10px;">
 								<span style="font-family: var(--font-hand);"><?php echo $idx++; ?>.</span>
-								<span><?php the_title(); ?></span>
+								<span><?php echo get_the_title($curr_les_id); ?></span>
 							</span>
 							<span><?php echo $curr_completed ? '✅' : '🐾'; ?></span>
 						</a>
 						<?php
-					endwhile;
-					wp_reset_postdata();
+					endforeach;
 				endif;
 				?>
 			</div>

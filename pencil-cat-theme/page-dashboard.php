@@ -29,12 +29,8 @@ if ( ! is_array( $completed_lessons ) ) {
 	$completed_lessons = array();
 }
 
-// Enrolled Courses Query
-$enrolled_courses = get_posts( array(
-	'post_type'   => 'course',
-	'numberposts' => -1,
-	'post_status' => 'publish',
-) );
+// Enrolled Courses Query using LMS Compatibility Layer
+$enrolled_courses = pencil_cat_get_user_enrolled_courses( $user_id );
 
 // Certificates Unlocked
 $unlocked_certs = get_user_meta( $user_id, '_ielts_certificates', true );
@@ -123,18 +119,17 @@ if ( ! is_array( $unlocked_certs ) ) {
 				<?php 
 				if ( ! empty( $enrolled_courses ) ) :
 					foreach ( $enrolled_courses as $c ) :
-						// Get lessons in this course
+						// Get lessons in this course using LMS Compatibility Layer
 						$course_id = $c->ID;
-						$lessons = get_posts( array(
-							'post_type'   => 'lesson',
-							'meta_key'    => '_lesson_course',
-							'meta_value'  => $course_id,
-							'numberposts' => -1,
-							'fields'      => 'ids',
-						) );
+						$lessons = pencil_cat_get_course_lessons( $course_id );
 						
 						$total = count($lessons);
-						$completed_in_course = count( array_intersect( $lessons, $completed_lessons ) );
+						$completed_in_course = 0;
+						foreach ( $lessons as $lid ) {
+							if ( pencil_cat_is_lesson_completed( $lid, $user_id ) ) {
+								$completed_in_course++;
+							}
+						}
 						$progress_pct = $total > 0 ? round( ($completed_in_course / $total) * 100 ) : 0;
 						?>
 						<div class="sketch-card" style="padding:15px; display:flex; justify-content:space-between; align-items:center; gap:20px; flex-wrap:wrap;">

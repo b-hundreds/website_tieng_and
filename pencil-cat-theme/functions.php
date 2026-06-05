@@ -43,6 +43,13 @@ function pencil_cat_lms_scripts() {
 	
 	// Enqueue Dashboard scripts
 	wp_enqueue_script( 'pencil-cat-dashboard', get_template_directory_uri() . '/assets/js/dashboard.js', array( 'jquery' ), '1.0.0', true );
+
+	// Enqueue Auth scripts
+	wp_enqueue_script( 'pencil-cat-auth', get_template_directory_uri() . '/assets/js/auth.js', array( 'jquery' ), '1.0.0', true );
+	wp_localize_script( 'pencil-cat-auth', 'pencilCatAjax', array(
+		'ajaxurl' => admin_url( 'admin-ajax.php' ),
+		'nonce'   => wp_create_nonce( 'pencil_cat_nonce' )
+	) );
 }
 add_action( 'wp_enqueue_scripts', 'pencil_cat_lms_scripts' );
 
@@ -258,9 +265,12 @@ function pencil_cat_filter_courses_ajax() {
 	$difficulties   = isset( $_POST['difficulties'] ) ? array_map( 'sanitize_text_field', $_POST['difficulties'] ) : array();
 	$membership_tier= isset( $_POST['tiers'] ) ? array_map( 'sanitize_text_field', $_POST['tiers'] ) : array();
 
+	$active_lms = pencil_cat_get_active_lms();
+	$post_type = pencil_cat_get_lms_post_type();
+
 	// WP_Query Args
 	$args = array(
-		'post_type'      => 'course',
+		'post_type'      => $post_type,
 		'posts_per_page' => 12,
 		'post_status'    => 'publish',
 		's'              => $search_query,
@@ -268,17 +278,20 @@ function pencil_cat_filter_courses_ajax() {
 
 	// Taxonomy Query
 	$tax_query = array();
+	$cat_taxonomy = ( $active_lms === 'tutorlms' ) ? 'course-category' : 'course_category';
+	$level_taxonomy = 'course_level';
+
 	if ( ! empty( $categories ) ) {
 		$tax_query[] = array(
-			'taxonomy' => 'course_category',
+			'taxonomy' => $cat_taxonomy,
 			'field'    => 'term_id',
 			'terms'    => $categories,
 			'operator' => 'IN',
 		);
 	}
-	if ( ! empty( $levels ) ) {
+	if ( ! empty( $levels ) && $active_lms !== 'tutorlms' ) {
 		$tax_query[] = array(
-			'taxonomy' => 'course_level',
+			'taxonomy' => $level_taxonomy,
 			'field'    => 'term_id',
 			'terms'    => $levels,
 			'operator' => 'IN',
@@ -294,11 +307,25 @@ function pencil_cat_filter_courses_ajax() {
 	// Meta Query (Difficulty, Membership Tier)
 	$meta_query = array();
 	if ( ! empty( $difficulties ) ) {
-		$meta_query[] = array(
-			'key'     => '_course_difficulty',
-			'value'   => $difficulties,
-			'compare' => 'IN',
-		);
+		if ( $active_lms === 'tutorlms' ) {
+			$tutor_diffs = array();
+			foreach ( $difficulties as $d ) {
+				if ( $d === 'easy' ) $tutor_diffs[] = 'beginner';
+				elseif ( $d === 'medium' ) $tutor_diffs[] = 'intermediate';
+				elseif ( $d === 'hard' ) { $tutor_diffs[] = 'expert'; $tutor_diffs[] = 'hard'; }
+			}
+			$meta_query[] = array(
+				'key'     => '_tutor_course_difficulty_level',
+				'value'   => $tutor_diffs,
+				'compare' => 'IN',
+			);
+		} else {
+			$meta_query[] = array(
+				'key'     => '_course_difficulty',
+				'value'   => $difficulties,
+				'compare' => 'IN',
+			);
+		}
 	}
 	if ( ! empty( $membership_tier ) ) {
 		$meta_query[] = array(
@@ -321,9 +348,9 @@ function pencil_cat_filter_courses_ajax() {
 		while ( $query->have_posts() ) {
 			$query->the_post();
 			
-			$difficulty = get_post_meta( get_the_ID(), '_course_difficulty', true );
-			$tier       = get_post_meta( get_the_ID(), '_course_membership_tier', true );
-			$duration   = get_post_meta( get_the_ID(), '_course_duration', true );
+			$difficulty = pencil_cat_get_course_difficulty( get_the_ID() );
+			$tier       = pencil_cat_get_course_membership_tier( get_the_ID() );
+			$duration   = pencil_cat_get_course_duration( get_the_ID() );
 			
 			// Format difficulty label
 			$diff_label = 'Easy-peasy 🐾';
@@ -379,100 +406,14 @@ function pencil_cat_complete_lesson_ajax() {
 
 	$user_id   = get_current_user_id();
 	$lesson_id = isset( $_POST['lesson_id'] ) ? intval( $_POST['lesson_id'] ) : 0;
-	$course_id = get_post_meta( $lesson_id, '_lesson_course', true );
 
-	if ( ! $lesson_id || ! $course_id ) {
-		wp_send_json_error( array( 'message' => 'Invalid lesson or course' ) );
+	if ( ! $lesson_id ) {
+		wp_send_json_error( array( 'message' => 'Invalid lesson ID' ) );
 	}
 
-	// 1. Update completed lessons in user meta
-	$completed = get_user_meta( $user_id, '_ielts_completed_lessons', true );
-	if ( ! is_array( $completed ) ) {
-		$completed = array();
-	}
+	$result = pencil_cat_complete_lesson( $lesson_id, $user_id );
 
-	$is_new_completion = ! in_array( $lesson_id, $completed );
-
-	if ( $is_new_completion ) {
-		$completed[] = $lesson_id;
-		update_user_meta( $user_id, '_ielts_completed_lessons', $completed );
-
-		// 2. Add points for gamification (50 points per lesson completed)
-		$points = intval( get_user_meta( $user_id, 'ielts_points', true ) );
-		$points += 50;
-		update_user_meta( $user_id, 'ielts_points', $points );
-
-		// 3. Award badges check
-		$badges = get_user_meta( $user_id, 'ielts_badges', true );
-		if ( ! is_array( $badges ) ) {
-			$badges = array();
-		}
-		
-		$new_badge = '';
-		$completed_count = count( $completed );
-		
-		if ( $completed_count >= 1 && ! in_array( 'ielts_kitten', $badges ) ) {
-			$badges[] = 'ielts_kitten';
-			$new_badge = 'IELTS Kitten 🐱 (First lesson completed!)';
-		}
-		if ( $points >= 200 && ! in_array( 'tuna_connoisseur', $badges ) ) {
-			$badges[] = 'tuna_connoisseur';
-			$new_badge = 'Tuna Connoisseur 🐟 (Earned 200 points!)';
-		}
-		if ( $completed_count >= 5 && ! in_array( 'reading_lion', $badges ) ) {
-			$badges[] = 'reading_lion';
-			$new_badge = 'Reading Lion 🦁 (Completed 5 lessons!)';
-		}
-		
-		if ( ! empty( $new_badge ) ) {
-			update_user_meta( $user_id, 'ielts_badges', $badges );
-		}
-	}
-
-	// Calculate current progress for this course
-	$lessons_query = new WP_Query( array(
-		'post_type'      => 'lesson',
-		'posts_per_page' => -1,
-		'meta_key'       => '_lesson_course',
-		'meta_value'     => $course_id,
-		'fields'         => 'ids',
-	) );
-	
-	$total_lessons = count( $lessons_query->posts );
-	$course_completed = array_intersect( $lessons_query->posts, $completed );
-	$completed_count_in_course = count( $course_completed );
-	
-	$progress = $total_lessons > 0 ? round( ( $completed_count_in_course / $total_lessons ) * 100 ) : 0;
-
-	// Check if course completed, unlock Certificate
-	$certificate_unlocked = false;
-	if ( $progress >= 100 ) {
-		$unlocked_certificates = get_user_meta( $user_id, '_ielts_certificates', true );
-		if ( ! is_array( $unlocked_certificates ) ) {
-			$unlocked_certificates = array();
-		}
-		if ( ! in_array( $course_id, $unlocked_certificates ) ) {
-			$unlocked_certificates[] = $course_id;
-			update_user_meta( $user_id, '_ielts_certificates', $unlocked_certificates );
-			
-			// Award IELTS Master Badge
-			$badges = get_user_meta( $user_id, 'ielts_badges', true );
-			if ( ! in_array( 'ielts_master_cat', $badges ) ) {
-				$badges[] = 'ielts_master_cat';
-				update_user_meta( $user_id, 'ielts_badges', $badges );
-				$new_badge = 'IELTS Master Cat 🎓 (Graduated from a course!)';
-			}
-			$certificate_unlocked = true;
-		}
-	}
-
-	wp_send_json_success( array(
-		'completed_count' => count( $completed ),
-		'course_progress' => $progress,
-		'points'          => get_user_meta( $user_id, 'ielts_points', true ),
-		'new_badge'       => $new_badge,
-		'cert_unlocked'   => $certificate_unlocked,
-	) );
+	wp_send_json_success( $result );
 }
 add_action( 'wp_ajax_mark_lesson_complete', 'pencil_cat_complete_lesson_ajax' );
 
@@ -953,3 +894,439 @@ function pencil_cat_ajax_forgot_password() {
 	wp_send_json_success( array( 'message' => 'If an account exists with that email, a reset link has been sent.' ) );
 }
 add_action( 'wp_ajax_nopriv_pencil_cat_forgot_password', 'pencil_cat_ajax_forgot_password' );
+
+/* ==========================================================================
+   10. LMS COMPATIBILITY LAYER (TutorLMS & LearnDash)
+   ========================================================================== */
+
+function pencil_cat_get_active_lms() {
+	if ( function_exists( 'tutor_utils' ) ) {
+		return 'tutorlms';
+	} elseif ( class_exists( 'SFWD_LMS' ) ) {
+		return 'learndash';
+	}
+	return 'builtin';
+}
+
+function pencil_cat_get_lms_post_type() {
+	$lms = pencil_cat_get_active_lms();
+	if ( $lms === 'tutorlms' ) {
+		return 'courses';
+	} elseif ( $lms === 'learndash' ) {
+		return 'sfwd-courses';
+	}
+	return 'course';
+}
+
+function pencil_cat_get_lms_lesson_post_type() {
+	$lms = pencil_cat_get_active_lms();
+	if ( $lms === 'tutorlms' ) {
+		return 'lessons';
+	} elseif ( $lms === 'learndash' ) {
+		return 'sfwd-lessons';
+	}
+	return 'lesson';
+}
+
+// Automatically load our custom templates for TutorLMS and LearnDash post types
+function pencil_cat_lms_templates( $template ) {
+	if ( is_singular( array( 'course', 'courses', 'sfwd-courses' ) ) ) {
+		$new_template = locate_template( array( 'single-course.php' ) );
+		if ( ! empty( $new_template ) ) {
+			return $new_template;
+		}
+	}
+	
+	if ( is_singular( array( 'lesson', 'lessons', 'sfwd-lessons' ) ) ) {
+		$new_template = locate_template( array( 'single-lesson.php' ) );
+		if ( ! empty( $new_template ) ) {
+			return $new_template;
+		}
+	}
+	
+	if ( is_post_type_archive( array( 'course', 'courses', 'sfwd-courses' ) ) ) {
+		$new_template = locate_template( array( 'archive-course.php' ) );
+		if ( ! empty( $new_template ) ) {
+			return $new_template;
+		}
+	}
+	
+	return $template;
+}
+add_filter( 'template_include', 'pencil_cat_lms_templates' );
+
+function pencil_cat_get_course_lessons( $course_id ) {
+	$active_lms = pencil_cat_get_active_lms();
+	$lesson_ids = array();
+
+	if ( $active_lms === 'tutorlms' ) {
+		$topics = get_posts( array(
+			'post_type'   => 'topics',
+			'post_parent' => $course_id,
+			'numberposts' => -1,
+			'fields'      => 'ids',
+		) );
+		if ( ! empty( $topics ) ) {
+			$lesson_ids = get_posts( array(
+				'post_type'       => 'lessons',
+				'post_parent__in' => $topics,
+				'numberposts'     => -1,
+				'orderby'         => 'menu_order',
+				'order'           => 'ASC',
+				'fields'          => 'ids',
+			) );
+		}
+	} elseif ( $active_lms === 'learndash' ) {
+		if ( function_exists( 'learndash_get_lesson_list' ) ) {
+			$ld_lessons = learndash_get_lesson_list( $course_id, array( 'num' => -1 ) );
+			if ( is_array( $ld_lessons ) ) {
+				foreach ( $ld_lessons as $l ) {
+					$lesson_ids[] = $l->ID;
+				}
+			}
+		} else {
+			$lesson_ids = get_posts( array(
+				'post_type'   => 'sfwd-lessons',
+				'meta_key'    => 'course_id',
+				'meta_value'  => $course_id,
+				'numberposts' => -1,
+				'orderby'     => 'menu_order',
+				'order'       => 'ASC',
+				'fields'      => 'ids',
+			) );
+		}
+	} else {
+		$lessons_query = new WP_Query( array(
+			'post_type'      => 'lesson',
+			'posts_per_page' => -1,
+			'meta_key'       => '_lesson_course',
+			'meta_value'     => $course_id,
+			'orderby'        => 'menu_order',
+			'order'          => 'ASC',
+			'fields'         => 'ids',
+		) );
+		$lesson_ids = $lessons_query->posts;
+	}
+
+	return $lesson_ids;
+}
+
+function pencil_cat_get_lesson_course( $lesson_id ) {
+	$active_lms = pencil_cat_get_active_lms();
+
+	if ( $active_lms === 'tutorlms' ) {
+		$topic_id = wp_get_post_parent_id( $lesson_id );
+		if ( $topic_id ) {
+			$course_id = wp_get_post_parent_id( $topic_id );
+			if ( $course_id && get_post_type( $course_id ) === 'courses' ) {
+				return $course_id;
+			}
+		}
+	} elseif ( $active_lms === 'learndash' ) {
+		if ( function_exists( 'learndash_get_course_id' ) ) {
+			return learndash_get_course_id( $lesson_id );
+		}
+		return intval( get_post_meta( $lesson_id, 'course_id', true ) );
+	}
+
+	return intval( get_post_meta( $lesson_id, '_lesson_course', true ) );
+}
+
+function pencil_cat_is_lesson_completed( $lesson_id, $user_id ) {
+	$active_lms = pencil_cat_get_active_lms();
+
+	if ( $active_lms === 'tutorlms' && function_exists( 'tutor_utils' ) ) {
+		return tutor_utils()->is_completed_lesson( $lesson_id, $user_id );
+	} elseif ( $active_lms === 'learndash' && function_exists( 'learndash_is_lesson_complete' ) ) {
+		$course_id = pencil_cat_get_lesson_course( $lesson_id );
+		return learndash_is_lesson_complete( $user_id, $lesson_id, $course_id );
+	}
+
+	$completed = get_user_meta( $user_id, '_ielts_completed_lessons', true );
+	if ( is_array( $completed ) && in_array( $lesson_id, $completed ) ) {
+		return true;
+	}
+	return false;
+}
+
+function pencil_cat_complete_lesson( $lesson_id, $user_id ) {
+	$active_lms = pencil_cat_get_active_lms();
+
+	if ( $active_lms === 'tutorlms' ) {
+		global $wpdb;
+		$table = $wpdb->prefix . 'tutor_completed_lessons';
+		$exists = $wpdb->get_var( $wpdb->prepare( "SELECT completed_lesson_id FROM $table WHERE lesson_id = %d AND user_id = %d", $lesson_id, $user_id ) );
+		if ( ! $exists ) {
+			$wpdb->insert(
+				$table,
+				array(
+					'lesson_id'    => $lesson_id,
+					'user_id'      => $user_id,
+					'completed_at' => current_time( 'mysql' )
+				),
+				array( '%d', '%d', '%s' )
+			);
+			do_action( 'tutor_lesson_completed', $lesson_id, $user_id );
+		}
+	} elseif ( $active_lms === 'learndash' ) {
+		if ( function_exists( 'learndash_process_lesson_complete' ) ) {
+			$course_id = pencil_cat_get_lesson_course( $lesson_id );
+			learndash_process_lesson_complete( $user_id, $lesson_id, $course_id );
+		}
+	}
+
+	$completed = get_user_meta( $user_id, '_ielts_completed_lessons', true );
+	if ( ! is_array( $completed ) ) {
+		$completed = array();
+	}
+
+	$is_new_completion = ! in_array( $lesson_id, $completed );
+	$new_badge = '';
+	$certificate_unlocked = false;
+	$progress = 0;
+
+	if ( $is_new_completion ) {
+		$completed[] = $lesson_id;
+		update_user_meta( $user_id, '_ielts_completed_lessons', $completed );
+
+		$points = intval( get_user_meta( $user_id, 'ielts_points', true ) );
+		$points += 50;
+		update_user_meta( $user_id, 'ielts_points', $points );
+
+		$badges = get_user_meta( $user_id, 'ielts_badges', true );
+		if ( ! is_array( $badges ) ) {
+			$badges = array();
+		}
+
+		$completed_count = count( $completed );
+
+		if ( $completed_count >= 1 && ! in_array( 'ielts_kitten', $badges ) ) {
+			$badges[] = 'ielts_kitten';
+			$new_badge = 'IELTS Kitten 🐱 (First lesson completed!)';
+		}
+		if ( $points >= 200 && ! in_array( 'tuna_connoisseur', $badges ) ) {
+			$badges[] = 'tuna_connoisseur';
+			$new_badge = 'Tuna Connoisseur 🐟 (Earned 200 points!)';
+		}
+		if ( $completed_count >= 5 && ! in_array( 'reading_lion', $badges ) ) {
+			$badges[] = 'reading_lion';
+			$new_badge = 'Reading Lion 🦁 (Completed 5 lessons!)';
+		}
+
+		if ( ! empty( $new_badge ) ) {
+			update_user_meta( $user_id, 'ielts_badges', $badges );
+		}
+	}
+
+	$course_id = pencil_cat_get_lesson_course( $lesson_id );
+	if ( $course_id ) {
+		$all_lessons = pencil_cat_get_course_lessons( $course_id );
+		$total_lessons = count( $all_lessons );
+		$completed_in_course = 0;
+		foreach ( $all_lessons as $lid ) {
+			if ( pencil_cat_is_lesson_completed( $lid, $user_id ) ) {
+				$completed_in_course++;
+			}
+		}
+		
+		$progress = $total_lessons > 0 ? round( ( $completed_in_course / $total_lessons ) * 100 ) : 0;
+
+		if ( $progress >= 100 ) {
+			$unlocked_certificates = get_user_meta( $user_id, '_ielts_certificates', true );
+			if ( ! is_array( $unlocked_certificates ) ) {
+				$unlocked_certificates = array();
+			}
+			if ( ! in_array( $course_id, $unlocked_certificates ) ) {
+				$unlocked_certificates[] = $course_id;
+				update_user_meta( $user_id, '_ielts_certificates', $unlocked_certificates );
+				
+				$badges = get_user_meta( $user_id, 'ielts_badges', true );
+				if ( ! is_array( $badges ) ) {
+					$badges = array();
+				}
+				if ( ! in_array( 'ielts_master_cat', $badges ) ) {
+					$badges[] = 'ielts_master_cat';
+					update_user_meta( $user_id, 'ielts_badges', $badges );
+					$new_badge = 'IELTS Master Cat 🎓 (Graduated from a course!)';
+				}
+				$certificate_unlocked = true;
+			}
+		}
+	}
+
+	return array(
+		'completed_count' => count( $completed ),
+		'course_progress' => $progress,
+		'points'          => get_user_meta( $user_id, 'ielts_points', true ),
+		'new_badge'       => $new_badge,
+		'cert_unlocked'   => $certificate_unlocked,
+	);
+}
+
+function pencil_cat_get_lesson_video_url( $lesson_id ) {
+	$active_lms = pencil_cat_get_active_lms();
+
+	if ( $active_lms === 'tutorlms' ) {
+		$video = get_post_meta( $lesson_id, '_video', true );
+		if ( is_array( $video ) ) {
+			if ( ! empty( $video['source_external_url'] ) ) {
+				return $video['source_external_url'];
+			}
+			if ( ! empty( $video['source_youtube_url'] ) ) {
+				return $video['source_youtube_url'];
+			}
+			if ( ! empty( $video['source_vimeo_url'] ) ) {
+				return $video['source_vimeo_url'];
+			}
+			if ( ! empty( $video['source_video_id'] ) && is_numeric( $video['source_video_id'] ) ) {
+				return wp_get_attachment_url( $video['source_video_id'] );
+			}
+		}
+	} elseif ( $active_lms === 'learndash' ) {
+		$settings = get_post_meta( $lesson_id, '_sfwd-lessons', true );
+		if ( is_array( $settings ) && ! empty( $settings['sfwd-lessons_lesson_video_url'] ) ) {
+			return $settings['sfwd-lessons_lesson_video_url'];
+		}
+	}
+
+	return get_post_meta( $lesson_id, '_lesson_video_url', true );
+}
+
+function pencil_cat_get_lesson_pdf_url( $lesson_id ) {
+	$pdf = get_post_meta( $lesson_id, '_lesson_pdf_url', true );
+	if ( ! empty( $pdf ) ) {
+		return $pdf;
+	}
+	if ( pencil_cat_get_active_lms() === 'tutorlms' ) {
+		$attachments = get_post_meta( $lesson_id, '_tutor_attachments', true );
+		if ( is_array( $attachments ) && ! empty( $attachments ) ) {
+			return wp_get_attachment_url( $attachments[0] );
+		}
+	}
+	return '';
+}
+
+function pencil_cat_get_course_duration( $course_id ) {
+	$active_lms = pencil_cat_get_active_lms();
+	if ( $active_lms === 'tutorlms' ) {
+		$hours = get_post_meta( $course_id, '_course_duration_hours', true );
+		$mins = get_post_meta( $course_id, '_course_duration_minutes', true );
+		if ( ! empty( $hours ) || ! empty( $mins ) ) {
+			$h = ! empty( $hours ) ? intval( $hours ) : 0;
+			$m = ! empty( $mins ) ? intval( $mins ) : 0;
+			return $h + round( $m / 60, 1 );
+		}
+	}
+	$duration = get_post_meta( $course_id, '_course_duration', true );
+	return $duration ? $duration : '10';
+}
+
+function pencil_cat_get_course_difficulty( $course_id ) {
+	$difficulty = get_post_meta( $course_id, '_course_difficulty', true );
+	if ( ! empty( $difficulty ) ) {
+		return $difficulty;
+	}
+	$active_lms = pencil_cat_get_active_lms();
+	if ( $active_lms === 'tutorlms' ) {
+		$tutor_diff = get_post_meta( $course_id, '_tutor_course_difficulty_level', true );
+		if ( $tutor_diff === 'beginner' ) {
+			return 'easy';
+		} elseif ( $tutor_diff === 'intermediate' ) {
+			return 'medium';
+		} elseif ( $tutor_diff === 'expert' || $tutor_diff === 'hard' ) {
+			return 'hard';
+		}
+	}
+	return 'easy';
+}
+
+function pencil_cat_get_course_membership_tier( $course_id ) {
+	$tier = get_post_meta( $course_id, '_course_membership_tier', true );
+	return $tier ? $tier : 'free';
+}
+
+function pencil_cat_get_course_instructor_details( $course_id ) {
+	$instructor_id = get_post_meta( $course_id, '_course_instructor', true );
+	$details = array(
+		'name' => 'Dr. Kitty',
+		'bio'  => 'Veteran IELTS teacher and whiskers expert.',
+		'image'=> get_template_directory_uri() . '/assets/images/cat_teacher.png'
+	);
+
+	if ( $instructor_id ) {
+		$instructor_post = get_post( $instructor_id );
+		if ( $instructor_post ) {
+			$details['name'] = $instructor_post->post_title;
+			$details['bio']  = $instructor_post->post_content;
+			if ( has_post_thumbnail( $instructor_id ) ) {
+				$details['image'] = get_the_post_thumbnail_url( $instructor_id, 'thumbnail' );
+			}
+			return $details;
+		}
+	}
+
+	$author_id = get_post_field( 'post_author', $course_id );
+	if ( $author_id ) {
+		$details['name'] = get_the_author_meta( 'display_name', $author_id );
+		$details['bio']  = get_the_author_meta( 'description', $author_id );
+		$avatar_url      = get_avatar_url( $author_id, array( 'size' => 120 ) );
+		if ( $avatar_url ) {
+			$details['image'] = $avatar_url;
+		}
+	}
+
+	if ( empty( $details['bio'] ) ) {
+		$details['bio'] = 'Experienced IELTS instructor dedicated to student success!';
+	}
+
+	return $details;
+}
+
+function pencil_cat_get_user_enrolled_courses( $user_id ) {
+	$active_lms = pencil_cat_get_active_lms();
+	
+	if ( $active_lms === 'tutorlms' ) {
+		if ( function_exists( 'tutor_utils' ) ) {
+			$enrolled = tutor_utils()->get_enrolled_courses_by_user( $user_id );
+			$courses = array();
+			if ( ! empty( $enrolled ) && is_array( $enrolled ) ) {
+				foreach ( $enrolled as $enrollment ) {
+					if ( isset( $enrollment->course_id ) ) {
+						$course = get_post( $enrollment->course_id );
+						if ( $course ) {
+							$courses[] = $course;
+						}
+					} elseif ( isset( $enrollment->post_parent ) && get_post_type( $enrollment->post_parent ) === 'courses' ) {
+						$course = get_post( $enrollment->post_parent );
+						if ( $course ) {
+							$courses[] = $course;
+						}
+					} else {
+						$courses[] = $enrollment;
+					}
+				}
+			}
+			return $courses;
+		}
+	} elseif ( $active_lms === 'learndash' ) {
+		if ( function_exists( 'ld_get_mycourses' ) ) {
+			$course_ids = ld_get_mycourses( $user_id );
+			$courses = array();
+			if ( ! empty( $course_ids ) ) {
+				foreach ( $course_ids as $cid ) {
+					$course = get_post( $cid );
+					if ( $course ) {
+						$courses[] = $course;
+					}
+				}
+			}
+			return $courses;
+		}
+	}
+	
+	return get_posts( array(
+		'post_type'   => 'course',
+		'numberposts' => -1,
+		'post_status' => 'publish',
+	) );
+}
