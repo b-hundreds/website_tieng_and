@@ -84,6 +84,7 @@ if ( ! is_array( $completed_lessons ) ) {
 			<button class="profile-tab active" data-target="tab-edit-profile">Profile Info 📝</button>
 			<button class="profile-tab" data-target="tab-membership">Rank Settings 👑</button>
 			<button class="profile-tab" data-target="tab-security">Security & Key 🔑</button>
+			<button class="profile-tab" data-target="tab-sessions">Sessions 🖥️</button>
 		</div>
 
 		<!-- TAB 1: EDIT PROFILE -->
@@ -225,6 +226,69 @@ if ( ! is_array( $completed_lessons ) ) {
 					Delete Account Permanently ⚠️
 				</button>
 			</div>
+		</div>
+
+		<!-- TAB 4: ACTIVE SESSIONS -->
+		<div id="tab-sessions" class="tab-content">
+			<h3 style="font-size:1.6rem; margin-bottom:15px; font-family:var(--font-hand); border-bottom:1px dashed #ccc; padding-bottom:5px;">Active Sessions 🖥️</h3>
+			<p style="font-size:0.9rem; color:var(--pencil-gray); margin-bottom:20px;">These are the devices currently logged into your account. You can revoke any suspicious session.</p>
+			
+			<div class="sessions-list">
+				<?php
+				$sessions = wp_get_all_sessions();
+				$current_token = wp_get_session_token();
+				
+				foreach ( $sessions as $token => $session ) {
+					$is_current = ( $token === $current_token );
+					
+					// Parse User Agent to make it look nice
+					$ua = $session['ua'];
+					$device = 'Device';
+					$browser = 'Browser';
+					
+					if ( preg_match( '/Windows/i', $ua ) ) { $device = 'Windows'; }
+					elseif ( preg_match( '/Macintosh/i', $ua ) ) { $device = 'macOS'; }
+					elseif ( preg_match( '/iPhone/i', $ua ) ) { $device = 'iPhone'; }
+					elseif ( preg_match( '/Android/i', $ua ) ) { $device = 'Android'; }
+					elseif ( preg_match( '/Linux/i', $ua ) ) { $device = 'Linux'; }
+					
+					if ( preg_match( '/Chrome/i', $ua ) ) { $browser = 'Chrome'; }
+					elseif ( preg_match( '/Safari/i', $ua ) ) { $browser = 'Safari'; }
+					elseif ( preg_match( '/Firefox/i', $ua ) ) { $browser = 'Firefox'; }
+					elseif ( preg_match( '/Edge/i', $ua ) ) { $browser = 'Edge'; }
+					
+					$device_icon = '💻';
+					if ( in_array($device, array('iPhone', 'Android')) ) { $device_icon = '📱'; }
+					
+					$last_active = date( 'Y-m-d H:i:s', $session['login'] );
+					$ip = $session['ip'];
+					?>
+					<div class="session-item <?php echo $is_current ? 'current' : ''; ?>">
+						<div class="session-info">
+							<span class="device-icon"><?php echo $device_icon; ?></span>
+							<div class="device-details">
+								<strong><?php echo esc_html($device . ' — ' . $browser); ?></strong>
+								<?php if ( $is_current ) : ?>
+									Current session · IP: <?php echo esc_html($ip); ?>
+								<?php else : ?>
+									Last active: <?php echo esc_html($last_active); ?> · IP: <?php echo esc_html($ip); ?>
+								<?php endif; ?>
+							</div>
+						</div>
+						<?php if ( $is_current ) : ?>
+							<span class="paw-badge" style="background:var(--mint-pencil); font-size:0.8rem;">Current</span>
+						<?php else : ?>
+							<button class="sketch-btn revoke-session-btn" data-token="<?php echo esc_attr($token); ?>" style="font-size:0.8rem; padding:4px 12px; background:#e74c3c; color:white; border-color:var(--charcoal); box-shadow:2px 2px 0 var(--charcoal);">Revoke</button>
+						<?php endif; ?>
+					</div>
+				<?php } ?>
+			</div>
+
+			<?php if ( count( $sessions ) > 1 ) : ?>
+				<div style="margin-top:20px; text-align:center;">
+					<button class="sketch-btn" style="background:#e74c3c; color:white; border-color:var(--charcoal); font-size:0.95rem;" id="wp-revoke-all-sessions-btn">Revoke All Other Sessions 🚫</button>
+				</div>
+			<?php endif; ?>
 		</div>
 	</main>
 

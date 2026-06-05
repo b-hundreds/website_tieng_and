@@ -522,7 +522,7 @@ function pencil_cat_get_secure_video_token( $video_url ) {
 	// Create secure token signature using SHA256 containing expiration and IP check
 	$expiration = time() + 7200; // 2 hours validity
 	$user_ip    = $_SERVER['REMOTE_ADDR'];
-	$secret_key = 'cat_nip_security_token';
+	$secret_key = get_option( 'pencil_cat_cloudflare_secret_key', 'cat_nip_security_token' );
 	
 	$signature = hash_hmac( 'sha256', $video_url . $expiration . $user_ip, $secret_key );
 	
@@ -1330,3 +1330,105 @@ function pencil_cat_get_user_enrolled_courses( $user_id ) {
 		'post_status' => 'publish',
 	) );
 }
+
+/* ==========================================================================
+   11. THEME SETTINGS PAGE (ADMIN OPTION PANEL)
+   ========================================================================== */
+
+function pencil_cat_register_settings() {
+	register_setting( 'pencil_cat_settings_group', 'pencil_cat_cloudflare_secret_key', array(
+		'type'              => 'string',
+		'sanitize_callback' => 'sanitize_text_field',
+		'default'           => 'cat_nip_security_token',
+	) );
+}
+add_action( 'admin_init', 'pencil_cat_register_settings' );
+
+function pencil_cat_add_admin_menu() {
+	add_menu_page(
+		__( 'Pencil Cat Settings', 'pencil-cat-lms' ),
+		__( 'Pencil Cat Settings 🐾', 'pencil-cat-lms' ),
+		'manage_options',
+		'pencil-cat-settings',
+		'pencil_cat_settings_page_html',
+		'dashicons-pets',
+		60
+	);
+}
+add_action( 'admin_menu', 'pencil_cat_add_admin_menu' );
+
+function pencil_cat_settings_page_html() {
+	if ( ! current_user_can( 'manage_options' ) ) {
+		return;
+	}
+	?>
+	<div class="wrap" style="font-family: 'Lexend', sans-serif;">
+		<h1>🐾 <?php echo esc_html( get_admin_page_title() ); ?></h1>
+		<form action="options.php" method="post" style="background: #fff; padding: 20px; border-radius: 8px; border: 2px solid #222; box-shadow: 4px 4px 0 #222; margin-top: 20px; max-width: 600px;">
+			<?php
+			settings_fields( 'pencil_cat_settings_group' );
+			do_settings_sections( 'pencil_cat_settings_group' );
+			?>
+			<table class="form-table" role="presentation">
+				<tbody>
+					<tr>
+						<th scope="row">
+							<label for="pencil_cat_cloudflare_secret_key"><strong><?php esc_html_e( 'Cloudflare Stream Secret Key:', 'pencil-cat-lms' ); ?></strong></label>
+						</th>
+						<td>
+							<input name="pencil_cat_cloudflare_secret_key" type="password" id="pencil_cat_cloudflare_secret_key" value="<?php echo esc_attr( get_option( 'pencil_cat_cloudflare_secret_key', 'cat_nip_security_token' ) ); ?>" class="regular-text" style="border: 2px solid #222; border-radius: 4px;" />
+							<p class="description"><?php esc_html_e( 'Used to sign secure URLs for Cloudflare Stream video token generation. Default is cat_nip_security_token.', 'pencil-cat-lms' ); ?></p>
+						</td>
+					</tr>
+				</tbody>
+			</table>
+			<?php submit_button( __( 'Save Settings 🐾', 'pencil-cat-lms' ), 'primary', 'submit', true, array( 'style' => 'background: #ffb7b2; border: 2px solid #222; color: #222; font-weight: bold; border-radius: 6px; box-shadow: 3px 3px 0 #222; text-shadow: none;' ) ); ?>
+		</form>
+	</div>
+	<?php
+}
+
+/* ==========================================================================
+   12. AJAX DEVICE SESSIONS ENDPOINTS
+   ========================================================================== */
+
+// AJAX: Revoke a specific session
+function pencil_cat_ajax_revoke_session() {
+	check_ajax_referer( 'pencil_cat_nonce', 'nonce' );
+
+	if ( ! is_user_logged_in() ) {
+		wp_send_json_error( array( 'message' => 'Not authenticated.' ) );
+	}
+
+	$user_id = get_current_user_id();
+	$token   = sanitize_text_field( $_POST['session_token'] );
+
+	if ( empty( $token ) ) {
+		wp_send_json_error( array( 'message' => 'Invalid session token.' ) );
+	}
+
+	$manager = WP_Session_Tokens::get_instance( $user_id );
+	$manager->destroy( $token );
+
+	wp_send_json_success( array( 'message' => 'Session successfully revoked!' ) );
+}
+add_action( 'wp_ajax_pencil_cat_revoke_session', 'pencil_cat_ajax_revoke_session' );
+
+// AJAX: Revoke all other sessions
+function pencil_cat_ajax_revoke_all_sessions() {
+	check_ajax_referer( 'pencil_cat_nonce', 'nonce' );
+
+	if ( ! is_user_logged_in() ) {
+		wp_send_json_error( array( 'message' => 'Not authenticated.' ) );
+	}
+
+	$user_id       = get_current_user_id();
+	$current_token = wp_get_session_token();
+
+	$manager = WP_Session_Tokens::get_instance( $user_id );
+	$manager->destroy_others( $current_token );
+
+	wp_send_json_success( array( 'message' => 'All other sessions successfully revoked!' ) );
+}
+add_action( 'wp_ajax_pencil_cat_revoke_all_sessions', 'pencil_cat_ajax_revoke_all_sessions' );
+

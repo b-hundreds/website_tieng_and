@@ -351,4 +351,86 @@ jQuery(document).ready(function($) {
         }
     });
 
+    /* ==========================================================================
+       9. AJAX DEVICE SESSIONS MANAGEMENT (PROFILE PAGE)
+       ========================================================================== */
+    // Revoke single session
+    $('.revoke-session-btn').on('click', function(e) {
+        e.preventDefault();
+        var btn = $(this);
+        if (btn.hasClass('disabled')) return;
+
+        var sessionToken = btn.data('token');
+        var sessionItem = btn.closest('.session-item');
+
+        if (confirm('🐾 Are you sure you want to log out of this device?')) {
+            btn.addClass('disabled').text('Revoking... 🐾');
+
+            $.ajax({
+                url: pencilCatAjax.ajaxurl,
+                type: 'POST',
+                dataType: 'json',
+                data: {
+                    action: 'pencil_cat_revoke_session',
+                    nonce: pencilCatAjax.nonce,
+                    session_token: sessionToken
+                },
+                success: function(response) {
+                    if (response.success) {
+                        sessionItem.fadeOut(400, function() {
+                            $(this).remove();
+                            if ($('.session-item:not(.current)').length === 0) {
+                                $('#wp-revoke-all-sessions-btn').fadeOut();
+                            }
+                        });
+                    } else {
+                        btn.removeClass('disabled').text('Revoke');
+                        alert('😿 Revocation failed: ' + response.data.message);
+                    }
+                },
+                error: function() {
+                    btn.removeClass('disabled').text('Revoke');
+                    alert('😿 Error connecting to session revocation engine.');
+                }
+            });
+        }
+    });
+
+    // Revoke all other sessions
+    $('#wp-revoke-all-sessions-btn').on('click', function(e) {
+        e.preventDefault();
+        var btn = $(this);
+        if (btn.hasClass('disabled')) return;
+
+        if (confirm('⚠️ Are you sure you want to log out of ALL other devices? This will terminate all active login sessions except this browser.')) {
+            btn.addClass('disabled').text('Terminating Sessions... 🐾');
+
+            $.ajax({
+                url: pencilCatAjax.ajaxurl,
+                type: 'POST',
+                dataType: 'json',
+                data: {
+                    action: 'pencil_cat_revoke_all_sessions',
+                    nonce: pencilCatAjax.nonce
+                },
+                success: function(response) {
+                    if (response.success) {
+                        $('.session-item:not(.current)').fadeOut(400, function() {
+                            $(this).remove();
+                        });
+                        btn.fadeOut();
+                        alert('🚫 All other device sessions have been revoked successfully! 🐾');
+                    } else {
+                        btn.removeClass('disabled').text('Revoke All Other Sessions 🚫');
+                        alert('😿 Action failed: ' + response.data.message);
+                    }
+                },
+                error: function() {
+                    btn.removeClass('disabled').text('Revoke All Other Sessions 🚫');
+                    alert('😿 Error connecting to security session engine.');
+                }
+            });
+        }
+    });
+
 });
