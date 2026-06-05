@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pencil Cat IELTS Academy - Lesson Player (Focus Mode)</title>
+  <link rel="stylesheet" href="assets/css/pencil-cat.css">
+</head>
+<body>
+
+  <!-- Site Header -->
+  <header class="sketch-header">
+    <div class="header-container">
+      <div class="logo">
+        <a href="index.html">
+          <span class="logo-text">Pencil Cat IELTS 🐾</span>
+          <div class="logo-sub">Cute & Premium IELTS Exam Preparation Platform</div>
+        </a>
+      </div>
+      <nav class="sketch-nav">
+        <ul>
+          <li><a href="index.html">Catalog 📚</a></li>
+          <li><a href="dashboard.html">Dashboard 📊</a></li>
+          <li><a href="profile.html">Profile 👤</a></li>
+          <li><a href="#" id="nav-logout">Logout 🚪</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <div class="container">
+    
+    <!-- Focus Toggle Floating Button -->
+    <div class="focus-overlay-toggle">
+      <button id="toggle-focus-mode" class="sketch-btn warning handwritten" style="font-size: 1.2rem; box-shadow: 4px 4px 0 var(--charcoal);">
+        🕶️ Toggle Focus Mode
+      </button>
+    </div>
+
+    <!-- Active Lesson Layout -->
+    <div style="display: grid; grid-template-columns: 1fr 340px; gap: 40px; margin-top: 20px; transition: all 0.3s;" id="lesson-focus-container">
+      
+      <!-- Left Side: Video & Lesson content -->
+      <main id="lesson-main-content">
+        <!-- Breadcrumb Back to Course -->
+        <p style="margin-bottom: 20px; font-family: var(--font-hand); font-size:1.2rem;">
+          <a href="index.html" style="color:var(--pencil-gray); text-decoration:none;">
+            ⬅️ Return to Course Catalog
+          </a>
+        </p>
+
+        <div class="notebook-page" style="padding: 25px;">
+          <h1 style="font-size: 2.5rem; margin-bottom: 10px; display: flex; align-items: center; gap: 10px;" id="active-lesson-title">
+            Lesson 1: Intro to Task 2 Writing structure 📖
+          </h1>
+          
+          <!-- Protected Video Stream Player -->
+          <div style="margin-bottom: 25px;">
+            <div class="video-wrapper">
+              <!-- Security Watermark -->
+              <div class="video-watermark" id="player-watermark">
+                🔒 Logged as: NekoLearner (#3894) - IP: 192.168.1.15
+              </div>
+              
+              <div class="video-player-mock" id="video-backdrop" style="background-image: url('assets/images/cat_studying.png');">
+                <div class="video-play-overlay" id="play-button-overlay">
+                  <div class="video-play-btn"></div>
+                  <span style="margin-top:15px; font-family:var(--font-hand); font-size:1.4rem; text-shadow:1px 1px 2px #000; color:#ffffff;">
+                    Click to Play Secure Stream 🐾
+                  </span>
+                </div>
+                <!-- Simulated player content -->
+                <div id="simulated-playing-state" style="display:none; text-align:center; padding: 20px; font-family:var(--font-hand); font-size:2rem; text-shadow:1px 1px 5px #000;">
+                  🎥 [Playing Lesson Video Segment...]<br>
+                  <span style="font-size:1.3rem;">"Whiskers style essay composition guidelines"</span>
+                </div>
+              </div>
+            </div>
+            <p style="font-size:0.8rem; color:var(--pencil-gray); text-align:center; margin-top: 5px;">
+              🛡️ Cloudflare Private Stream active. Overlay watermark is bonded to user's IP. Leeching disabled.
+            </p>
+          </div>
+
+          <!-- PDF Materials -->
+          <div class="sketch-card" style="background:var(--yellow-pencil); padding:12px; margin-bottom: 25px; display:flex; justify-content:space-between; align-items:center;">
+            <div style="display:flex; align-items:center; gap:10px;">
+              <span style="font-size:1.8rem;">📎</span>
+              <div>
+                <h4 style="margin:0; font-size:1.1rem;">IELTS Task 2 Checklist PDF</h4>
+                <p style="font-size:0.85rem; margin:0; color:var(--pencil-gray);">Essential paragraphs formula hand-sketched by Dr. Kitty.</p>
+              </div>
+            </div>
+            <a href="#" class="sketch-btn success" style="font-size:0.9rem; padding:6px 14px;" onclick="alert('🐾 PDF Material download triggered!'); return false;">Download PDF 🐾</a>
+          </div>
+
+          <!-- Lesson Notes Text -->
+          <div class="entry-content" style="font-size: 1.1rem; line-height: 1.8; margin-top: 20px;" id="active-lesson-text">
+            <p>Welcome to <strong>IELTS Writing Task 2 Prep</strong>! In this lesson, we break down the four essential paragraphs required for a Band 7.5+ scoring essay:</p>
+            <ol style="margin-left: 25px; margin-top: 10px; margin-bottom: 15px;">
+              <li><strong>Introduction:</strong> Paraphrase the question statement and outline your primary thesis point.</li>
+              <li><strong>Body Paragraph 1:</strong> Present argument A (e.g., advantages) with supporting evidence.</li>
+              <li><strong>Body Paragraph 2:</strong> Present argument B (e.g., disadvantages) or alternative view.</li>
+              <li><strong>Conclusion:</strong> Summarize findings and restate your final judgment.</li>
+            </ol>
+            <p>Remember, keep your pencil sharp and your handwriting clean. Professor Whiskers values structure over fluffy kittens words!</p>
+          </div>
+
+          <!-- Mark Complete Trigger -->
+          <div style="margin-top: 40px; border-top: 3px dashed var(--charcoal); padding-top: 30px; text-align: center;">
+            <button id="btn-complete-lesson" class="sketch-btn success wiggle-hover" style="font-size: 1.5rem; padding: 15px 35px;">
+              Complete Lesson & Earn Tuna 🐟
+            </button>
+          </div>
+
+        </div>
+      </main>
+
+      <!-- Right Side: Lessons Outline / Tree -->
+      <aside id="focus-sidebar-container" class="focus-sidebar" style="background:#ffffff; border:3px solid var(--charcoal); border-radius:12px; padding:20px; box-shadow:var(--shadow); height: fit-content;">
+        <h2 style="font-size: 1.6rem; margin-bottom: 10px; border-bottom: 2px dashed var(--charcoal); padding-bottom: 5px;">Curriculum Outline 🐾</h2>
+        
+        <!-- Dripping Fast Forward Simulation -->
+        <div style="background:var(--blue-pencil); border:2px dashed var(--charcoal); border-radius:8px; padding:10px; margin-bottom: 15px; font-size: 0.85rem; text-align: center;">
+          <p style="margin-bottom: 6px; font-weight: bold;">Content Dripping Simulator ⏰</p>
+          <button class="sketch-btn warning" id="btn-drip-fastforward" style="font-size:0.75rem; padding:3px 8px; box-shadow:2px 2px 0 var(--charcoal);">
+            Fast-forward 7 days ⏰
+          </button>
+        </div>
+
+        <div style="display: flex; flex-direction: column; gap: 10px;" id="sidebar-lessons-list">
+          <!-- Lesson 1 -->
+          <a href="#" class="sidebar-lesson-item active" data-index="1" style="display: flex; align-items: center; justify-content: space-between; padding: 10px; border: 3px solid var(--charcoal); border-radius: 8px; text-decoration: none; color: var(--charcoal); background-color: var(--yellow-pencil); font-weight: bold;">
+            <span style="font-size: 0.95rem; display: flex; align-items: center; gap: 10px;">
+              <span style="font-family: var(--font-hand);">1.</span>
+              <span>Writing Task 2 Structure</span>
+            </span>
+            <span class="completion-tick">🐾</span>
+          </a>
+
+          <!-- Lesson 2 (Locked by drip default) -->
+          <a href="#" class="sidebar-lesson-item locked" data-index="2" style="display: flex; align-items: center; justify-content: space-between; padding: 10px; border: 2px solid var(--charcoal); border-radius: 8px; text-decoration: none; color: var(--charcoal); background-color: #f1f1f1; opacity:0.7; pointer-events: none;">
+            <span style="font-size: 0.95rem; display: flex; align-items: center; gap: 10px;">
+              <span style="font-family: var(--font-hand);">2.</span>
+              <span>Advanced Cohesive Devices</span>
+            </span>
+            <span class="completion-tick">🔒</span>
+          </a>
+
+          <!-- Lesson 3 -->
+          <a href="#" class="sidebar-lesson-item" data-index="3" style="display: flex; align-items: center; justify-content: space-between; padding: 10px; border: 2px solid var(--charcoal); border-radius: 8px; text-decoration: none; color: var(--charcoal);">
+            <span style="font-size: 0.95rem; display: flex; align-items: center; gap: 10px;">
+              <span style="font-family: var(--font-hand);">3.</span>
+              <span>Grammar check: Conditionals</span>
+            </span>
+            <span class="completion-tick">🐾</span>
+          </a>
+        </div>
+      </aside>
+
+    </div>
+  </div>
+
+  <footer style="margin-top: 50px; padding: 30px 0; border-top: 3px dashed var(--charcoal); text-align: center;">
+    <div class="container">
+      <p style="font-family: var(--font-hand); font-size: 1.2rem; color: var(--charcoal);">
+        Made with 🐟 and ✏️ by Pencil Cat Academic Team &copy; 2026. All rights reserved.
+      </p>
+      <p style="font-size: 0.9rem; color: var(--pencil-gray); margin-top: 5px;">
+        🐾 Dedicated to IELTS 8.5 Master Cats.
+      </p>
+    </div>
+  </footer>
+
+  <!-- Gamification Rewards Modal -->
+  <div class="sketch-modal" id="gamification-modal">
+    <div class="sketch-modal-content">
+      <button class="close-modal-btn" onclick="closeRewardModal()">&times;</button>
+      <h1 style="font-size: 2.8rem; margin-bottom: 10px; font-family: var(--font-hand);">Purr-fect Work! 🎉</h1>
+      <p style="font-size: 1.3rem; margin-bottom: 15px;">You have successfully completed this lesson.</p>
+      
+      <div style="border:3px solid var(--charcoal); border-radius:15px; background:var(--yellow-pencil); padding:15px; margin:20px 0; display:flex; justify-content:space-around; align-items:center;">
+        <div>
+          <span style="font-size: 2.5rem; display:block;">🐟</span>
+          <span class="handwritten" style="font-size: 1.4rem;">+50 Tuna Points</span>
+        </div>
+        <div id="new-badge-indicator" style="border-left: 2px dashed var(--charcoal); padding-left: 20px;">
+          <span style="font-size: 2.5rem; display:block;">🐱</span>
+          <span class="handwritten" style="font-size: 1.2rem; color:#1e7e34;">New Achievement!</span>
+          <p id="badge-display-text" style="font-size: 0.85rem; font-weight: bold; margin:0;"></p>
+        </div>
+      </div>
+      
+      <div id="cert-unlocked-indicator" style="display:none; margin: 15px 0; padding:10px; border:2px dashed red; background:#fff2f2;">
+        <h3 style="color:red; font-size:1.3rem; font-family:var(--font-hand);">🎓 Course Completed!</h3>
+        <p style="font-size:0.95rem;">You completed all required items. Go to your Dashboard to download the certificate!</p>
+      </div>
+
+      <button class="sketch-btn" onclick="closeRewardModal()" style="font-size:1.1rem; padding: 8px 20px;">Study Next Lesson 🐾</button>
+    </div>
+  </div>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", function() {
+      // Local state variables synced with backend
+      var points = 0;
+      var completedLessons = [];
+      var currentLessonIndex = 1;
+
+      // Load user statistics and set up watermark/sidebar ticks on load
+      loadLessonData();
+
+      function loadLessonData() {
+        fetch('/api/dashboard-data')
+        .then(res => {
+          if (!res.ok) throw new Error('Unauthorized');
+          return res.json();
+        })
+        .then(data => {
+          if (data.success) {
+            var user = data.user;
+            points = user.points;
+            completedLessons = user.completedLessons;
+
+            // Dynamic watermark with logged-in username
+            document.getElementById("player-watermark").textContent = "🔒 Logged as: " + user.name + " - IP: 192.168.1.15";
+
+            // Update sidebar items with checkmarks if completed
+            document.querySelectorAll(".sidebar-lesson-item").forEach(function(li) {
+              var idx = parseInt(li.getAttribute("data-index"));
+              if (completedLessons.includes(idx)) {
+                li.querySelector(".completion-tick").textContent = "✅";
+                if (!li.classList.contains("active")) {
+                  li.style.backgroundColor = "var(--mint-pencil)";
+                }
+              }
+            });
+
+            updateCompleteButtonState();
+          }
+        })
+        .catch(() => {
+          localStorage.removeItem("ielts_logged_in");
+          window.location.href = "login.html";
+        });
+      }
+
+      // Logout handler
+      document.getElementById("nav-logout").addEventListener("click", function(e) {
+        e.preventDefault();
+        fetch('/api/logout', { method: 'POST' })
+        .then(() => {
+          localStorage.removeItem("ielts_logged_in");
+          window.location.href = "login.html";
+        });
+      });
+
+      // Simulated Lesson Data
+      var lessonDetails = {
+        1: {
+          title: "Lesson 1: Intro to Task 2 Writing structure 📖",
+          content: "<p>Welcome to <strong>IELTS Writing Task 2 Prep</strong>! In this lesson, we break down the four essential paragraphs required for a Band 7.5+ scoring essay:</p><ol style='margin-left: 25px; margin-top: 10px; margin-bottom: 15px;'><li><strong>Introduction:</strong> Paraphrase the question statement and outline your primary thesis point.</li><li><strong>Body Paragraph 1:</strong> Present argument A (e.g., advantages) with supporting evidence.</li><li><strong>Body Paragraph 2:</strong> Present argument B (e.g., disadvantages) or alternative view.</li><li><strong>Conclusion:</strong> Summarize findings and restate your final judgment.</li></ol><p>Remember, keep your pencil sharp and your handwriting clean. Professor Whiskers values structure over fluffy words!</p>"
+        },
+        2: {
+          title: "Lesson 2: Advanced Cohesive Devices 🔗",
+          content: "<p>Welcome to <strong>Lesson 2</strong>! Cohesion and Coherence carry 25% of your Writing score. Avoid basic words like 'and', 'but', or 'so' excessively. Instead, practice using hand-drawn linking words:</p><ul style='margin-left: 25px; margin-top: 10px; margin-bottom: 15px;'><li><strong>Contrast:</strong> <em>Nevertheless, On the contrary, Alternatively.</em></li><li><strong>Addition:</strong> <em>Furthermore, In addition, Concurrently.</em></li><li><strong>Consequence:</strong> <em>Consequently, Subsequently, As a direct result.</em></li></ul><p>Challenge: Write 3 compound sentences using these connectors and upload them in the forum!</p>"
+        },
+        3: {
+          title: "Lesson 3: Grammar Check - Complex Conditionals 🍖",
+          content: "<p>In <strong>Lesson 3</strong>, we master the Third and Mixed Conditionals to trigger high band markers. Use these formats to express hypothetical past situations:</p><p style='background:#f5f5f5; padding:10px; border-left:4px solid var(--charcoal); margin:15px 0;'><em>'If the candidate had read the guidelines, they would have scored an 8.5.'</em></p><p>Practice structure: If + Past Perfect, would + have + Past Participle.</p>"
+        }
+      };
+
+      // Play Video Simulation
+      var playOverlay = document.getElementById("play-button-overlay");
+      playOverlay.addEventListener("click", function() {
+        playOverlay.style.display = "none";
+        document.getElementById("simulated-playing-state").style.display = "block";
+      });
+
+      // Focus Mode Code
+      var isFocusMode = false;
+      var mainHeader = document.querySelector(".sketch-header");
+      var mainFooter = document.querySelector("footer");
+      var container = document.getElementById("lesson-focus-container");
+      var mainCol = document.getElementById("lesson-main-content");
+      var sidebarCol = document.getElementById("focus-sidebar-container");
+      var toggleBtn = document.getElementById("toggle-focus-mode");
+
+      toggleBtn.addEventListener("click", function(e) {
+        e.preventDefault();
+        isFocusMode = !isFocusMode;
+        
+        if (isFocusMode) {
+          document.body.classList.add("focus-mode-active");
+          mainHeader.style.display = "none";
+          mainFooter.style.display = "none";
+          
+          container.style.position = "fixed";
+          container.style.top = "10px";
+          container.style.left = "10px";
+          container.style.right = "10px";
+          container.style.bottom = "10px";
+          container.style.margin = "0";
+          container.style.gridTemplateColumns = "1fr 280px";
+          container.style.zIndex = "990";
+          container.style.height = "calc(100vh - 20px)";
+          
+          mainCol.style.height = "100%";
+          mainCol.style.overflowY = "auto";
+          mainCol.style.paddingRight = "10px";
+
+          sidebarCol.style.height = "100%";
+          sidebarCol.style.overflowY = "auto";
+
+          toggleBtn.innerHTML = "🕶️ Exit Focus Mode";
+          toggleBtn.className = "sketch-btn secondary";
+        } else {
+          document.body.classList.remove("focus-mode-active");
+          mainHeader.style.display = "block";
+          mainFooter.style.display = "block";
+          
+          container.style.position = "static";
+          container.style.gridTemplateColumns = "1fr 340px";
+          container.style.height = "auto";
+          
+          mainCol.style.height = "auto";
+          mainCol.style.overflowY = "visible";
+          mainCol.style.paddingRight = "0";
+
+          sidebarCol.style.height = "auto";
+          sidebarCol.style.overflowY = "visible";
+
+          toggleBtn.innerHTML = "🕶️ Toggle Focus Mode";
+          toggleBtn.className = "sketch-btn warning";
+        }
+      });
+
+      // Complete Lesson logic
+      var completeBtn = document.getElementById("btn-complete-lesson");
+      
+      completeBtn.addEventListener("click", function() {
+        if (completedLessons.includes(currentLessonIndex)) return;
+
+        completeBtn.innerHTML = "Saving progress... 🐾";
+        completeBtn.classList.add("disabled");
+
+        fetch('/api/complete-lesson', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ lesson_id: currentLessonIndex })
+        })
+        .then(res => res.json())
+        .then(data => {
+          if (data.success) {
+            // Update local state
+            completedLessons.push(currentLessonIndex);
+            
+            // Update current active link tick mark
+            var currentItem = document.querySelector(".sidebar-lesson-item[data-index='" + currentLessonIndex + "']");
+            if (currentItem) {
+              currentItem.querySelector(".completion-tick").textContent = "✅";
+              currentItem.style.backgroundColor = "var(--mint-pencil)";
+            }
+
+            // Awarded Achievements indicator
+            if (data.data.new_badge) {
+              document.getElementById("badge-display-text").innerHTML = data.data.new_badge;
+              document.getElementById("new-badge-indicator").style.display = "block";
+            } else {
+              document.getElementById("new-badge-indicator").style.display = "none";
+            }
+
+            if (data.data.cert_unlocked) {
+              document.getElementById("cert-unlocked-indicator").style.display = "block";
+            } else {
+              document.getElementById("cert-unlocked-indicator").style.display = "none";
+            }
+
+            // Show Rewards Modal
+            document.getElementById("gamification-modal").classList.add("open");
+            updateCompleteButtonState();
+          } else {
+            alert("😿 Lesson completion failed: " + data.message);
+          }
+        })
+        .catch(() => alert("😿 Connection error completing lesson."));
+      });
+
+      // Close modal
+      window.closeRewardModal = function() {
+        document.getElementById("gamification-modal").classList.remove("open");
+      };
+
+      function updateCompleteButtonState() {
+        if (completedLessons.includes(currentLessonIndex)) {
+          completeBtn.innerHTML = "Lesson Completed! ✅";
+          completeBtn.className = "sketch-btn success disabled";
+          completeBtn.style.pointerEvents = "none";
+        } else {
+          completeBtn.innerHTML = "Complete Lesson & Earn Tuna 🐟";
+          completeBtn.className = "sketch-btn success wiggle-hover";
+          completeBtn.style.pointerEvents = "auto";
+        }
+      }
+
+      // Sidebar lesson link clicks
+      document.querySelectorAll(".sidebar-lesson-item").forEach(function(item) {
+        item.addEventListener("click", function(e) {
+          e.preventDefault();
+          if (this.classList.contains("locked")) {
+            alert("⏰ Locked by weekly dripping calendar! Click 'Fast-forward 7 days' to unlock.");
+            return;
+          }
+
+          var index = parseInt(this.getAttribute("data-index"));
+          currentLessonIndex = index;
+
+          // Deactivate all
+          document.querySelectorAll(".sidebar-lesson-item").forEach(function(li) {
+            li.classList.remove("active");
+            li.style.backgroundColor = "";
+            li.style.fontWeight = "normal";
+            li.style.borderWidth = "2px";
+            
+            var listIdx = parseInt(li.getAttribute("data-index"));
+            if (completedLessons.includes(listIdx)) {
+              li.style.backgroundColor = "var(--mint-pencil)";
+            }
+          });
+
+          // Activate this
+          this.classList.add("active");
+          this.style.backgroundColor = "var(--yellow-pencil)";
+          this.style.fontWeight = "bold";
+          this.style.borderWidth = "3px";
+
+          // Update titles & contents
+          document.getElementById("active-lesson-title").innerHTML = lessonDetails[index].title;
+          document.getElementById("active-lesson-text").innerHTML = lessonDetails[index].content;
+          
+          // Reset play screen
+          playOverlay.style.display = "flex";
+          document.getElementById("simulated-playing-state").style.display = "none";
+
+          updateCompleteButtonState();
+        });
+      });
+
+      // Content dripping fast forward button click
+      document.getElementById("btn-drip-fastforward").addEventListener("click", function() {
+        var lesson2 = document.querySelector(".sidebar-lesson-item[data-index='2']");
+        if (lesson2.classList.contains("locked")) {
+          // Unlock
+          lesson2.classList.remove("locked");
+          lesson2.style.pointerEvents = "auto";
+          lesson2.style.backgroundColor = "";
+          lesson2.style.opacity = "1";
+          lesson2.querySelector(".completion-tick").textContent = "🐾";
+          
+          // Add wiggle animation trigger
+          lesson2.animate([
+            { transform: 'scale(1)' },
+            { transform: 'scale(1.05)' },
+            { transform: 'scale(1)' }
+          ], {
+            duration: 500,
+            iterations: 1
+          });
+          
+          alert("⏰ Simulated 7 days passing! Lesson 2 is now dripped & unlocked. 🔓");
+        } else {
+          alert("⏰ Lesson 2 is already unlocked!");
+        }
+      });
+      // Synchronize checkboxes tick markers from localStorage on load
+      document.querySelectorAll(".sidebar-lesson-item").forEach(function(li) {
+        var listIdx = parseInt(li.getAttribute("data-index"));
+        if (completedLessons.includes(listIdx)) {
+          li.querySelector(".completion-tick").textContent = "✅";
+          li.style.backgroundColor = "var(--mint-pencil)";
+        }
+      });
+    });
+  </script>
+</body>
+</html>

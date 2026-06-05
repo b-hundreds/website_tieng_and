@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pencil Cat IELTS Academy - Course Catalog</title>
+  <link rel="stylesheet" href="assets/css/pencil-cat.css">
+  <style>
+    /* Demo local overrides to adjust paths if needed */
+    .course-thumb img {
+      width: 100%;
+      height: 180px;
+      object-fit: cover;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Site Header -->
+  <header class="sketch-header">
+    <div class="header-container">
+      <div class="logo">
+        <a href="index.html">
+          <span class="logo-text">Pencil Cat IELTS 🐾</span>
+          <div class="logo-sub">Cute & Premium IELTS Exam Preparation Platform</div>
+        </a>
+      </div>
+      <nav class="sketch-nav" id="main-nav">
+        <ul>
+          <li><a href="index.html" class="active">Catalog 📚</a></li>
+          <li class="nav-auth-only" style="display:none;"><a href="dashboard.html">Dashboard 📊</a></li>
+          <li class="nav-auth-only" style="display:none;"><a href="profile.html">Profile 👤</a></li>
+          <li class="nav-auth-only" style="display:none;"><a href="#" id="nav-logout">Logout 🚪</a></li>
+          <li class="nav-guest-only"><a href="login.html">Login 🔐</a></li>
+          <li class="nav-guest-only"><a href="register.html">Register 📝</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <div class="container">
+    <!-- Membership Demo Bar (Allows user to play with the tier permission gating) -->
+    <div class="membership-bar">
+      <div>
+        <h3 class="handwritten" style="font-size: 1.5rem; margin-bottom: 2px;">Simulate User Tier 👑</h3>
+        <p style="font-size: 0.85rem; color: var(--pencil-gray); margin: 0;">Click to switch user roles and see course cards & lesson gates adapt!</p>
+      </div>
+      <div class="membership-selector">
+        <button class="membership-btn active" data-tier="free">Free Kitten 🐾</button>
+        <button class="membership-btn" data-tier="pro">Pro Tiger 🚀</button>
+        <button class="membership-btn" data-tier="vip">VIP Lion 👑</button>
+      </div>
+    </div>
+
+    <!-- Main Content Layout -->
+    <div style="display: grid; grid-template-columns: 280px 1fr; gap: 30px;" class="archive-grid">
+      
+      <!-- Faceted Search Sidebar -->
+      <aside class="filter-sidebar" style="background:#ffffff; border:3px solid var(--charcoal); border-radius:12px; padding:20px; box-shadow:var(--shadow); height: fit-content;">
+        <h2 style="font-size: 1.8rem; margin-bottom: 20px; border-bottom: 2px dashed var(--charcoal); padding-bottom: 5px;">Filters 🐾</h2>
+        
+        <form id="demo-filter-form" onsubmit="return false;">
+          <!-- Search Bar -->
+          <div class="filter-group" style="margin-bottom: 20px;">
+            <label class="handwritten" style="font-size:1.3rem; display:block; margin-bottom: 8px;">Search Course:</label>
+            <input type="text" id="demo-search-input" class="sketch-input" placeholder="Type keyword... ✏️">
+          </div>
+
+          <!-- Categories -->
+          <div class="filter-group" style="margin-bottom: 20px;">
+            <label class="handwritten" style="font-size:1.3rem; display:block; margin-bottom: 8px;">Category:</label>
+            <div style="margin-bottom: 6px; display: flex; align-items: center; gap: 8px;">
+              <input type="checkbox" class="cat-filter" value="speaking" id="cat-speaking" style="accent-color: var(--pink-pencil); transform: scale(1.2);">
+              <label for="cat-speaking" style="font-size:0.95rem; cursor:pointer;">Speaking</label>
+            </div>
+            <div style="margin-bottom: 6px; display: flex; align-items: center; gap: 8px;">
+              <input type="checkbox" class="cat-filter" value="writing" id="cat-writing" style="accent-color: var(--pink-pencil); transform: scale(1.2);">
+              <label for="cat-writing" style="font-size:0.95rem; cursor:pointer;">Writing</label>
+            </div>
+            <div style="margin-bottom: 6px; display: flex; align-items: center; gap: 8px;">
+              <input type="checkbox" class="cat-filter" value="grammar" id="cat-grammar" style="accent-color: var(--pink-pencil); transform: scale(1.2);">
+              <label for="cat-grammar" style="font-size:0.95rem; cursor:pointer;">Grammar</label>
+            </div>
+            <div style="margin-bottom: 6px; display: flex; align-items: center; gap: 8px;">
+              <input type="checkbox" class="cat-filter" value="listening" id="cat-listening" style="accent-color: var(--pink-pencil); transform: scale(1.2);">
+              <label for="cat-listening" style="font-size:0.95rem; cursor:pointer;">Listening</label>
+            </div>
+            <div style="margin-bottom: 6px; display: flex; align-items: center; gap: 8px;">
+              <input type="checkbox" class="cat-filter" value="reading" id="cat-reading" style="accent-color: var(--pink-pencil); transform: scale(1.2);">
+              <label for="cat-reading" style="font-size:0.95rem; cursor:pointer;">Reading</label>
+            </div>
+          </div>
+
+          <!-- IELTS Levels -->
+          <div class="filter-group" style="margin-bottom: 20px;">
+            <label class="handwritten" style="font-size:1.3rem; display:block; margin-bottom: 8px;">IELTS Target:</label>
+            <div style="margin-bottom: 6px; display: flex; align-items: center; gap: 8px;">
+              <input type="checkbox" class="level-filter" value="5.5" id="level-5" style="accent-color: var(--blue-pencil); transform: scale(1.2);">
+              <label for="level-5" style="font-size:0.95rem; cursor:pointer;">IELTS 5.5+</label>
+            </div>
+            <div style="margin-bottom: 6px; display: flex; align-items: center; gap: 8px;">
+              <input type="checkbox" class="level-filter" value="6.5" id="level-6" style="accent-color: var(--blue-pencil); transform: scale(1.2);">
+              <label for="level-6" style="font-size:0.95rem; cursor:pointer;">IELTS 6.5+</label>
+            </div>
+            <div style="margin-bottom: 6px; display: flex; align-items: center; gap: 8px;">
+              <input type="checkbox" class="level-filter" value="7.5" id="level-7" style="accent-color: var(--blue-pencil); transform: scale(1.2);">
+              <label for="level-7" style="font-size:0.95rem; cursor:pointer;">IELTS 7.5+</label>
+            </div>
+          </div>
+
+          <!-- Difficulty -->
+          <div class="filter-group" style="margin-bottom: 20px;">
+            <label class="handwritten" style="font-size:1.3rem; display:block; margin-bottom: 8px;">Difficulty:</label>
+            <div style="margin-bottom: 6px; display: flex; align-items: center; gap: 8px;">
+              <input type="checkbox" class="diff-filter" value="easy" id="diff-easy" style="accent-color: var(--yellow-pencil); transform: scale(1.2);">
+              <label for="diff-easy" style="font-size:0.95rem; cursor:pointer;">Easy-peasy 🐾</label>
+            </div>
+            <div style="margin-bottom: 6px; display: flex; align-items: center; gap: 8px;">
+              <input type="checkbox" class="diff-filter" value="medium" id="diff-medium" style="accent-color: var(--pink-pencil); transform: scale(1.2);">
+              <label for="diff-medium" style="font-size:0.95rem; cursor:pointer;">Medium-mew 🚀</label>
+            </div>
+            <div style="margin-bottom: 6px; display: flex; align-items: center; gap: 8px;">
+              <input type="checkbox" class="diff-filter" value="hard" id="diff-hard" style="accent-color: var(--purple-pencil); transform: scale(1.2);">
+              <label for="diff-hard" style="font-size:0.95rem; cursor:pointer;">Hard-claw 🔥</label>
+            </div>
+          </div>
+
+          <!-- Tier Access -->
+          <div class="filter-group" style="margin-bottom: 10px;">
+            <label class="handwritten" style="font-size:1.3rem; display:block; margin-bottom: 8px;">Tier Access:</label>
+            <div style="margin-bottom: 6px; display: flex; align-items: center; gap: 8px;">
+              <input type="checkbox" class="tier-filter" value="free" id="tier-free" style="accent-color: var(--blue-pencil); transform: scale(1.2);">
+              <label for="tier-free" style="font-size:0.95rem; cursor:pointer;">Free Kitten</label>
+            </div>
+            <div style="margin-bottom: 6px; display: flex; align-items: center; gap: 8px;">
+              <input type="checkbox" class="tier-filter" value="pro" id="tier-pro" style="accent-color: var(--pink-pencil); transform: scale(1.2);">
+              <label for="tier-pro" style="font-size:0.95rem; cursor:pointer;">Pro Tiger</label>
+            </div>
+            <div style="margin-bottom: 6px; display: flex; align-items: center; gap: 8px;">
+              <input type="checkbox" class="tier-filter" value="vip" id="tier-vip" style="accent-color: var(--yellow-pencil); transform: scale(1.2);">
+              <label for="tier-vip" style="font-size:0.95rem; cursor:pointer;">VIP Lion</label>
+            </div>
+          </div>
+        </form>
+      </aside>
+
+      <!-- Catalog List Area -->
+      <main>
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 25px; border-bottom:3px solid var(--charcoal); padding-bottom: 10px;">
+          <h1 style="font-size: 2.5rem; margin:0;">Course Catalog 📚</h1>
+          <div style="font-family:var(--font-hand); font-size:1.4rem;" id="demo-count-display">
+            Courses found: 6
+          </div>
+        </div>
+
+        <!-- Course Grid -->
+        <div class="course-grid" id="demo-course-list">
+          <!-- Course Card 1 -->
+          <div class="course-card-wrapper" data-category="speaking" data-level="6.5" data-difficulty="medium" data-tier="free">
+            <div class="sketch-card">
+              <div class="ribbon free">FREE</div>
+              <div class="course-thumb" style="border-bottom: 2px solid var(--charcoal); margin: -20px -20px 15px -20px; overflow:hidden;">
+                <img src="assets/images/cat_teacher.png" alt="Speaking Prep">
+              </div>
+              <span class="paw-badge">Medium-mew 🚀</span>
+              <h3 style="margin: 10px 0;"><a href="lesson.html" style="color:var(--charcoal); text-decoration:none;">IELTS Speaking: Chatting with Kittens 🐾</a></h3>
+              <p style="font-size:0.9rem; color:var(--pencil-gray); margin-bottom: 15px;">Master speaking fluency by talking about daily cat routines. Learn native vocab for pets and play.</p>
+              <div style="display:flex; justify-content:space-between; align-items:center; font-family:var(--font-hand); font-size:1.1rem;">
+                <span>⏱️ 12 hrs</span>
+                <a href="lesson.html" class="sketch-btn success learn-btn" data-req-tier="free" style="font-size:0.95rem; padding: 4px 12px;">Study 🐾</a>
+              </div>
+            </div>
+          </div>
+
+          <!-- Course Card 2 -->
+          <div class="course-card-wrapper" data-category="writing" data-level="7.5" data-difficulty="hard" data-tier="pro">
+            <div class="sketch-card">
+              <div class="ribbon pro">PRO</div>
+              <div class="course-thumb" style="border-bottom: 2px solid var(--charcoal); margin: -20px -20px 15px -20px; overflow:hidden;">
+                <img src="assets/images/cat_studying.png" alt="Writing Task 2">
+              </div>
+              <span class="paw-badge">Hard-claw 🔥</span>
+              <h3 style="margin: 10px 0;"><a href="lesson.html" style="color:var(--charcoal); text-decoration:none;">Writing Task 2: Scratching the surface</a></h3>
+              <p style="font-size:0.9rem; color:var(--pencil-gray); margin-bottom: 15px;">Advanced academic essays, logical structures, and coherent transitions. Correct pencil sketching technique.</p>
+              <div style="display:flex; justify-content:space-between; align-items:center; font-family:var(--font-hand); font-size:1.1rem;">
+                <span>⏱️ 18 hrs</span>
+                <a href="lesson.html" class="sketch-btn success learn-btn" data-req-tier="pro" style="font-size:0.95rem; padding: 4px 12px;">Study 🐾</a>
+              </div>
+            </div>
+          </div>
+
+          <!-- Course Card 3 -->
+          <div class="course-card-wrapper" data-category="grammar" data-level="5.5" data-difficulty="easy" data-tier="free">
+            <div class="sketch-card">
+              <div class="ribbon free">FREE</div>
+              <div class="course-thumb" style="border-bottom: 2px solid var(--charcoal); margin: -20px -20px 15px -20px; overflow:hidden;">
+                <img src="assets/images/cat_teacher.png" alt="Vocabulary">
+              </div>
+              <span class="paw-badge">Easy-peasy 🐾</span>
+              <h3 style="margin: 10px 0;"><a href="lesson.html" style="color:var(--charcoal); text-decoration:none;">Vocabulary for IELTS: Fish & Fluff</a></h3>
+              <p style="font-size:0.9rem; color:var(--pencil-gray); margin-bottom: 15px;">Learn over 500 essential academic adjectives and nouns using cute illustrated sketches. Memory friendly!</p>
+              <div style="display:flex; justify-content:space-between; align-items:center; font-family:var(--font-hand); font-size:1.1rem;">
+                <span>⏱️ 8 hrs</span>
+                <a href="lesson.html" class="sketch-btn success learn-btn" data-req-tier="free" style="font-size:0.95rem; padding: 4px 12px;">Study 🐾</a>
+              </div>
+            </div>
+          </div>
+
+          <!-- Course Card 4 -->
+          <div class="course-card-wrapper" data-category="listening" data-level="6.5" data-difficulty="medium" data-tier="pro">
+            <div class="sketch-card">
+              <div class="ribbon pro">PRO</div>
+              <div class="course-thumb" style="border-bottom: 2px solid var(--charcoal); margin: -20px -20px 15px -20px; overflow:hidden;">
+                <img src="assets/images/cat_studying.png" alt="Listening Practice">
+              </div>
+              <span class="paw-badge">Medium-mew 🚀</span>
+              <h3 style="margin: 10px 0;"><a href="lesson.html" style="color:var(--charcoal); text-decoration:none;">IELTS Listening: Purr-fect Ear Training</a></h3>
+              <p style="font-size:0.9rem; color:var(--pencil-gray); margin-bottom: 15px;">Practice catching specific keywords and spelling names correctly. Includes mock auditory cat clips.</p>
+              <div style="display:flex; justify-content:space-between; align-items:center; font-family:var(--font-hand); font-size:1.1rem;">
+                <span>⏱️ 10 hrs</span>
+                <a href="lesson.html" class="sketch-btn success learn-btn" data-req-tier="pro" style="font-size:0.95rem; padding: 4px 12px;">Study 🐾</a>
+              </div>
+            </div>
+          </div>
+
+          <!-- Course Card 5 -->
+          <div class="course-card-wrapper" data-category="reading" data-level="7.5" data-difficulty="hard" data-tier="vip">
+            <div class="sketch-card sketch-card-double">
+              <div class="ribbon vip">VIP</div>
+              <div class="course-thumb" style="border-bottom: 2px solid var(--charcoal); margin: -20px -20px 15px -20px; overflow:hidden;">
+                <img src="assets/images/cat_graduation.png" alt="Reading Laser">
+              </div>
+              <span class="paw-badge">Hard-claw 🔥</span>
+              <h3 style="margin: 10px 0;"><a href="lesson.html" style="color:var(--charcoal); text-decoration:none;">IELTS Reading: Laser Pointer Scanning 🔴</a></h3>
+              <p style="font-size:0.9rem; color:var(--pencil-gray); margin-bottom: 15px;">Elite scanning tactics to pinpoint answers in long articles under 15 seconds. High speed reading routes.</p>
+              <div style="display:flex; justify-content:space-between; align-items:center; font-family:var(--font-hand); font-size:1.1rem;">
+                <span>⏱️ 14 hrs</span>
+                <a href="lesson.html" class="sketch-btn success learn-btn" data-req-tier="vip" style="font-size:0.95rem; padding: 4px 12px;">Study 🐾</a>
+              </div>
+            </div>
+          </div>
+
+          <!-- Course Card 6 -->
+          <div class="course-card-wrapper" data-category="grammar" data-level="5.5" data-difficulty="easy" data-tier="free">
+            <div class="sketch-card">
+              <div class="ribbon free">FREE</div>
+              <div class="course-thumb" style="border-bottom: 2px solid var(--charcoal); margin: -20px -20px 15px -20px; overflow:hidden;">
+                <img src="assets/images/cat_teacher.png" alt="Grammar Basics">
+              </div>
+              <span class="paw-badge">Easy-peasy 🐾</span>
+              <h3 style="margin: 10px 0;"><a href="lesson.html" style="color:var(--charcoal); text-decoration:none;">Grammar Essentials: Tenses & Treats 🍖</a></h3>
+              <p style="font-size:0.9rem; color:var(--pencil-gray); margin-bottom: 15px;">Understand continuous and perfect tenses by tracking treat rewards. Fundamental grammar for Band 6.0.</p>
+              <div style="display:flex; justify-content:space-between; align-items:center; font-family:var(--font-hand); font-size:1.1rem;">
+                <span>⏱️ 6 hrs</span>
+                <a href="lesson.html" class="sketch-btn success learn-btn" data-req-tier="free" style="font-size:0.95rem; padding: 4px 12px;">Study 🐾</a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <footer style="margin-top: 50px; padding: 30px 0; border-top: 3px dashed var(--charcoal); text-align: center;">
+    <div class="container">
+      <p style="font-family: var(--font-hand); font-size: 1.2rem; color: var(--charcoal);">
+        Made with 🐟 and ✏️ by Pencil Cat Academic Team &copy; 2026. All rights reserved.
+      </p>
+      <p style="font-size: 0.9rem; color: var(--pencil-gray); margin-top: 5px;">
+        🐾 Dedicated to IELTS 8.5 Master Cats. Subscriptions are final.
+      </p>
+    </div>
+  </footer>
+
+  <!-- Notification Banner -->
+  <div id="demo-notification" style="position:fixed; bottom:-100px; left:20px; background:white; border:3px solid var(--charcoal); border-radius:10px; padding:15px 25px; box-shadow:var(--shadow); z-index:1000; font-family:var(--font-hand); font-size:1.2rem; transition: bottom 0.4s ease-out; display:flex; align-items:center; gap:12px;">
+    <span style="font-size:1.8rem;">🔒</span>
+    <div>
+      <span id="demo-notification-text">Membership updated!</span>
+    </div>
+  </div>
+
+  <!-- jQuery logic in vanilla JS for simplicity and zero dependencies in the demo! -->
+  <script>
+    document.addEventListener("DOMContentLoaded", function() {
+      // LocalStorage init
+      if (!localStorage.getItem("ielts_tier")) {
+        localStorage.setItem("ielts_tier", "free");
+      }
+
+      var currentTier = localStorage.getItem("ielts_tier");
+
+      // Set initial active button
+      document.querySelectorAll(".membership-btn").forEach(function(btn) {
+        btn.classList.remove("active");
+        if (btn.getAttribute("data-tier") === currentTier) {
+          btn.classList.add("active");
+        }
+      });
+
+      // Update study button styles based on active tier
+      updateButtonStates();
+
+      // Membership Switcher Click
+      document.querySelectorAll(".membership-btn").forEach(function(btn) {
+        btn.addEventListener("click", function() {
+          var tier = this.getAttribute("data-tier");
+          localStorage.setItem("ielts_tier", tier);
+          
+          document.querySelectorAll(".membership-btn").forEach(function(b) {
+            b.classList.remove("active");
+          });
+          this.classList.add("active");
+
+          currentTier = tier;
+          updateButtonStates();
+          showNotification("🔐 Switched simulation to: <strong>" + tier.toUpperCase() + " Member</strong>!");
+        });
+      });
+
+      // Update button locking indicators
+      function updateButtonStates() {
+        var tierValues = { "free": 1, "pro": 2, "vip": 3 };
+        var userVal = tierValues[currentTier] || 1;
+
+        document.querySelectorAll(".learn-btn").forEach(function(btn) {
+          var reqTier = btn.getAttribute("data-req-tier");
+          var reqVal = tierValues[reqTier] || 1;
+          
+          if (userVal < reqVal) {
+            btn.innerHTML = "Locked 🔒";
+            btn.className = "sketch-btn disabled learn-btn";
+            btn.href = "#";
+            btn.style.cursor = "not-allowed";
+          } else {
+            btn.innerHTML = "Study 🐾";
+            btn.className = "sketch-btn success learn-btn";
+            btn.href = "lesson.html";
+            btn.style.cursor = "pointer";
+          }
+        });
+      }
+
+      // Notification helper
+      function showNotification(text) {
+        var banner = document.getElementById("demo-notification");
+        document.getElementById("demo-notification-text").innerHTML = text;
+        banner.style.bottom = "20px";
+        setTimeout(function() {
+          banner.style.bottom = "-100px";
+        }, 3000);
+      }
+
+      // Filter Logic (Instant AJAX-like search in vanilla JS)
+      var searchInput = document.getElementById("demo-search-input");
+      var form = document.getElementById("demo-filter-form");
+
+      searchInput.addEventListener("input", filterCourses);
+      form.addEventListener("change", filterCourses);
+
+      function filterCourses() {
+        var searchVal = searchInput.value.toLowerCase().trim();
+        
+        // Selected categories
+        var selectedCats = Array.from(document.querySelectorAll(".cat-filter:checked")).map(function(cb) {
+          return cb.value;
+        });
+
+        // Selected levels
+        var selectedLevels = Array.from(document.querySelectorAll(".level-filter:checked")).map(function(cb) {
+          return cb.value;
+        });
+
+        // Selected difficulties
+        var selectedDiffs = Array.from(document.querySelectorAll(".diff-filter:checked")).map(function(cb) {
+          return cb.value;
+        });
+
+        // Selected tiers
+        var selectedTiers = Array.from(document.querySelectorAll(".tier-filter:checked")).map(function(cb) {
+          return cb.value;
+        });
+
+        var visibleCount = 0;
+        var cards = document.querySelectorAll(".course-card-wrapper");
+
+        cards.forEach(function(wrapper) {
+          var cardCategory = wrapper.getAttribute("data-category");
+          var cardLevel = wrapper.getAttribute("data-level");
+          var cardDifficulty = wrapper.getAttribute("data-difficulty");
+          var cardTier = wrapper.getAttribute("data-tier");
+          var cardTitle = wrapper.querySelector("h3").textContent.toLowerCase();
+          var cardText = wrapper.querySelector("p").textContent.toLowerCase();
+
+          var matchesSearch = !searchVal || cardTitle.includes(searchVal) || cardText.includes(searchVal);
+          var matchesCategory = selectedCats.length === 0 || selectedCats.includes(cardCategory);
+          var matchesLevel = selectedLevels.length === 0 || selectedLevels.includes(cardLevel);
+          var matchesDiff = selectedDiffs.length === 0 || selectedDiffs.includes(cardDifficulty);
+          var matchesTier = selectedTiers.length === 0 || selectedTiers.includes(cardTier);
+
+          if (matchesSearch && matchesCategory && matchesLevel && matchesDiff && matchesTier) {
+            wrapper.classList.remove("hide");
+            wrapper.style.display = "block";
+            visibleCount++;
+          } else {
+            wrapper.classList.add("hide");
+            wrapper.style.display = "none";
+          }
+        });
+
+        document.getElementById("demo-count-display").textContent = "Courses found: " + visibleCount;
+      }
+
+      // Auth-aware navigation
+      var isLoggedIn = localStorage.getItem("ielts_logged_in") === "true";
+      document.querySelectorAll(".nav-auth-only").forEach(function(el) { el.style.display = isLoggedIn ? "" : "none"; });
+      document.querySelectorAll(".nav-guest-only").forEach(function(el) { el.style.display = isLoggedIn ? "none" : ""; });
+      var logoutBtn = document.getElementById("nav-logout");
+      if (logoutBtn) {
+        logoutBtn.addEventListener("click", function(e) {
+          e.preventDefault();
+          localStorage.removeItem("ielts_logged_in");
+          showNotification("👋 Logged out successfully!");
+          setTimeout(function() { window.location.href = "login.html"; }, 1000);
+        });
+      }
+    });
+  </script>
+</body>
+</html>

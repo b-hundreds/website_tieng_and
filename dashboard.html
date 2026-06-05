@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pencil Cat IELTS Academy - Student Dashboard</title>
+  <link rel="stylesheet" href="assets/css/pencil-cat.css">
+  <style>
+    /* Sparkle/badge layout adjustments */
+    .certificate-card img {
+      width: 120px;
+      height: 120px;
+      object-fit: cover;
+      border-radius: 5px;
+      margin-bottom: 15px;
+      border: 2px solid var(--charcoal);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Site Header -->
+  <header class="sketch-header">
+    <div class="header-container">
+      <div class="logo">
+        <a href="index.html">
+          <span class="logo-text">Pencil Cat IELTS 🐾</span>
+          <div class="logo-sub">Cute & Premium IELTS Exam Preparation Platform</div>
+        </a>
+      </div>
+      <nav class="sketch-nav">
+        <ul>
+          <li><a href="index.html">Catalog 📚</a></li>
+          <li><a href="dashboard.html" class="active">Dashboard 📊</a></li>
+          <li><a href="profile.html">Profile 👤</a></li>
+          <li><a href="#" id="nav-logout">Logout 🚪</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <div class="container">
+    
+    <!-- Header Summary -->
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:30px; border-bottom:3px solid var(--charcoal); padding-bottom:15px; margin-top: 20px;">
+      <h1 style="font-size: 2.8rem; margin:0;">Student Dashboard 📊</h1>
+      <div style="display:flex; align-items:center; gap:15px;">
+        <span class="handwritten" style="font-size: 1.4rem;">Rank:</span>
+        <span class="paw-badge" id="dashboard-rank-badge" style="background-color: var(--blue-pencil); font-size:1.1rem; padding: 6px 15px;">
+          FREE Member
+        </span>
+      </div>
+    </div>
+
+    <!-- Main Grid Dashboard -->
+    <div style="display: grid; grid-template-columns: 340px 1fr; gap: 40px;" class="dashboard-grid">
+      
+      <!-- LEFT COLUMN: Profile, Points, Badges -->
+      <aside>
+        <!-- Profile Card -->
+        <div class="sketch-card" style="background:#ffffff; text-align:center; margin-bottom:30px;">
+          <div style="border: 3px solid var(--charcoal); border-radius:50%; width:100px; height:100px; overflow:hidden; margin:0 auto 15px auto; box-shadow:2px 2px 0 var(--charcoal);">
+            <img src="assets/images/cat_studying.png" alt="Profile" id="dashboard-avatar">
+          </div>
+          <h2 style="font-size: 1.6rem; margin-bottom: 5px;" id="dash-user-name">Neko Learner 🐾</h2>
+          <p style="font-size: 0.9rem; color:var(--pencil-gray); margin-bottom: 15px;" id="dash-user-email">Active Study Account</p>
+          
+          <div style="border-top: 2px dashed var(--charcoal); padding-top: 15px; display:flex; justify-content:space-around;">
+            <div>
+              <span style="font-size: 1.5rem; display:block; font-weight:bold; font-family:var(--font-hand);" id="stat-lessons-count">0</span>
+              <span style="font-size:0.8rem; color:var(--pencil-gray);">Lessons Done</span>
+            </div>
+            <div style="border-left: 1px dashed var(--charcoal); height: 40px;"></div>
+            <div>
+              <span style="font-size: 1.5rem; display:block; font-weight:bold; font-family:var(--font-hand);" id="stat-points-val">0</span>
+              <span style="font-size:0.8rem; color:var(--pencil-gray);">Tuna Points</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Achievements Badges Case -->
+        <div class="sketch-card" style="background:#ffffff; margin-bottom:30px;">
+          <h3 style="font-size: 1.5rem; margin-bottom: 15px; border-bottom: 2px dashed var(--charcoal); padding-bottom: 5px;">Achievements Case 🏆</h3>
+          <div class="badge-grid">
+            <!-- Badge 1: IELTS Kitten -->
+            <div class="badge-item locked" id="badge-kitten" title="IELTS Kitten: Completed your first lesson!">
+              <div class="badge-icon">🐱</div>
+              <div class="badge-title">Kitten</div>
+            </div>
+            
+            <!-- Badge 2: Tuna Connoisseur -->
+            <div class="badge-item locked" id="badge-tuna" title="Tuna Connoisseur: Earned 150 points!">
+              <div class="badge-icon">🐟</div>
+              <div class="badge-title">Tuna Expert</div>
+            </div>
+
+            <!-- Badge 3: IELTS Master Cat -->
+            <div class="badge-item locked" id="badge-master" title="IELTS Master Cat: Completed the entire writing route!">
+              <div class="badge-icon">🎓</div>
+              <div class="badge-title">Master Cat</div>
+            </div>
+          </div>
+        </div>
+      </aside>
+
+      <!-- RIGHT COLUMN: Enrolled Courses, Charts, VIP area -->
+      <main>
+        <!-- Enrolled Courses -->
+        <div class="notebook-page" style="margin-bottom:30px;">
+          <h2 style="font-size: 2.2rem; margin-bottom: 20px; border-bottom: 2px dashed var(--charcoal); padding-bottom: 5px;">My Academic Routes 📚</h2>
+          
+          <div style="display:flex; flex-direction:column; gap:20px;">
+            <div class="sketch-card" style="padding:15px; display:flex; justify-content:space-between; align-items:center; gap:20px; flex-wrap:wrap;">
+              <div style="flex:1; min-width:250px;">
+                <h3 style="font-size: 1.4rem; margin-bottom: 8px;">
+                  <a href="lesson.html" style="color:var(--charcoal); text-decoration:none;">IELTS Writing: Task 2 Prep ✏️</a>
+                </h3>
+                <div class="crayon-progress">
+                  <div class="crayon-progress-bar" id="course-progress-bar" style="width: 0%;"></div>
+                  <div class="crayon-progress-text" id="course-progress-text">0 / 3 Lessons (0%)</div>
+                </div>
+              </div>
+              <div>
+                <a href="lesson.html" class="sketch-btn secondary" style="font-size:0.95rem; padding: 8px 18px;">Continue Course 🐾</a>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Study Chart Tracker -->
+        <div class="notebook-page" style="margin-bottom:30px;">
+          <h2 style="font-size: 2.2rem; margin-bottom: 20px; border-bottom: 2px dashed var(--charcoal); padding-bottom: 5px;">Study Effort Tracker 📈</h2>
+          <p style="font-size:0.95rem; color:var(--pencil-gray); margin-bottom: 10px;">Pencil shading representations of your study logs this week.</p>
+          
+          <div class="sketch-graph">
+            <div class="sketch-graph-axis-y" style="bottom: 150px;">8h</div>
+            <div class="sketch-graph-axis-y" style="bottom: 100px;">6h</div>
+            <div class="sketch-graph-axis-y" style="bottom: 50px;">3h</div>
+            
+            <div class="sketch-graph-bar" data-value="1.5h" style="height: 25%; background-color: var(--blue-pencil);">
+              <span class="sketch-graph-label">Mon</span>
+            </div>
+            <div class="sketch-graph-bar" data-value="4h" style="height: 60%; background-color: var(--pink-pencil);">
+              <span class="sketch-graph-label">Tue</span>
+            </div>
+            <div class="sketch-graph-bar" data-value="2.5h" style="height: 40%; background-color: var(--yellow-pencil);">
+              <span class="sketch-graph-label">Wed</span>
+            </div>
+            <div class="sketch-graph-bar" data-value="6.5h" style="height: 85%; background-color: var(--purple-pencil);">
+              <span class="sketch-graph-label">Thu</span>
+            </div>
+            <div class="sketch-graph-bar" data-value="1h" style="height: 15%; background-color: var(--mint-pencil);">
+              <span class="sketch-graph-label">Fri</span>
+            </div>
+            <div class="sketch-graph-bar" data-value="0h" style="height: 5%; background-color: #e0e0e0;">
+              <span class="sketch-graph-label">Sat</span>
+            </div>
+            <div class="sketch-graph-bar" data-value="3h" style="height: 48%; background-color: var(--pink-pencil);">
+              <span class="sketch-graph-label">Sun</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Unlocked Certificates -->
+        <div class="notebook-page" style="margin-bottom:30px;">
+          <h2 style="font-size: 2.2rem; margin-bottom: 20px; border-bottom: 2px dashed var(--charcoal); padding-bottom: 5px;">Certificates Earned 🎓</h2>
+          
+          <div id="certificates-container">
+            <!-- Dynamic Certificate Box -->
+            <div id="cert-locked-box" style="border: 2px dashed var(--charcoal); border-radius:10px; padding: 25px; text-align: center;">
+              <p style="font-family: var(--font-hand); font-size:1.3rem; margin:0; color:var(--pencil-gray);">
+                🔒 Complete 100% of the Writing course (all 3 lessons) to unlock your graduation certificate!
+              </p>
+            </div>
+
+            <div id="cert-unlocked-box" style="display:none; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 20px;">
+              <div class="sketch-card certificate-card" style="text-align:center; padding:20px; background:#fffdf5; border:3px double var(--charcoal);">
+                <img src="assets/images/cat_graduation.png" alt="Graduation Cat">
+                <h4 style="font-size:1.2rem; margin-bottom:10px;">IELTS Writing Task 2 Certificate</h4>
+                <p style="font-size:0.8rem; color:var(--pencil-gray); margin-bottom:15px;">Congratulations on scoring IELTS 8.5! 🏆</p>
+                <a href="#" class="sketch-btn success" style="font-size:0.9rem; padding: 6px 14px;" onclick="alert('🐾 Downloading hand-sketched certificate PDF!'); return false;">Download PDF 🐾</a>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- VIP Area (Dynamic Access Gating) -->
+        <div class="notebook-page">
+          <h2 style="font-size: 2.2rem; margin-bottom: 20px; border-bottom: 2px dashed var(--charcoal); padding-bottom: 5px;">VIP Private Hub 👑</h2>
+          
+          <!-- VIP Allowed Container -->
+          <div id="vip-allowed-content" style="display:none; grid-template-columns: 1fr 1fr; gap:20px;" class="vip-hub-layout">
+            <!-- Private Chat Forum -->
+            <div class="sketch-card" style="background:#ffffff;">
+              <h3 style="font-size:1.4rem; margin-bottom:12px; border-bottom:1px dashed #ccc; padding-bottom:5px;">Private Chat Room 🐱</h3>
+              <p style="font-size:0.85rem; color:var(--pencil-gray); margin-bottom:15px;">Elite strategy channels monitored by Professor Whiskers.</p>
+              <div style="background:#fcfcfc; border:2px solid var(--charcoal); border-radius:6px; height:150px; overflow-y:auto; padding:10px; font-size:0.85rem; display:flex; flex-direction:column; gap:10px;">
+                <div><strong>Prof. Whiskers:</strong> Don't forget, in IELTS Writing Task 2, structure your essay into 4 distinct paragraphs!</div>
+                <div><strong>Student Kitty:</strong> Thanks! What about the vocabulary for Speaking?</div>
+                <div><strong>Dr. Kitty:</strong> Use academic words like 'ubiquitous' and 'subsequent' naturally. Do not force them!</div>
+              </div>
+            </div>
+            <!-- Coaching Scheduler -->
+            <div class="sketch-card" style="background:#ffffff;">
+              <h3 style="font-size:1.4rem; margin-bottom:12px; border-bottom:1px dashed #ccc; padding-bottom:5px;">1-1 Coaching Calendar 📅</h3>
+              <p style="font-size:0.85rem; color:var(--pencil-gray); margin-bottom:15px;">Schedule your 1-1 mock interview with Dr. Kitty.</p>
+              <div style="display:flex; flex-direction:column; gap:8px;">
+                <div style="display:flex; justify-content:space-between; align-items:center; background:var(--yellow-pencil); padding:8px; border:2px solid var(--charcoal); border-radius:5px; font-size:0.9rem;">
+                  <span>Monday 10:00 AM - speaking prep</span>
+                  <button class="sketch-btn success booking-btn" style="font-size:0.75rem; padding:2px 8px; box-shadow:none;">Book</button>
+                </div>
+                <div style="display:flex; justify-content:space-between; align-items:center; background:var(--yellow-pencil); padding:8px; border:2px solid var(--charcoal); border-radius:5px; font-size:0.9rem;">
+                  <span>Wednesday 3:00 PM - essay review</span>
+                  <button class="sketch-btn success booking-btn" style="font-size:0.75rem; padding:2px 8px; box-shadow:none;">Book</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- VIP Gated Box -->
+          <div id="vip-gated-box" style="background:#fdf6f5; border:3px dashed var(--pink-pencil); border-radius:12px; padding:30px; text-align:center;">
+            <h3 style="font-size:1.6rem; color: #d9534f; margin-bottom:10px;">🔒 Elite VIP Coaching Hub</h3>
+            <p style="font-size:1.05rem; max-width:600px; margin: 0 auto 20px auto;">
+              Upgrade to the <strong>VIP Lion</strong> membership to access the Private Forum and book unlimited 1-1 live mock interviews with Professor Whiskers!
+            </p>
+            <a href="index.html" class="sketch-btn" style="background-color: var(--yellow-pencil);">View VIP Subscriptions 👑</a>
+          </div>
+
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <footer style="margin-top: 50px; padding: 30px 0; border-top: 3px dashed var(--charcoal); text-align: center;">
+    <div class="container">
+      <p style="font-family: var(--font-hand); font-size: 1.2rem; color: var(--charcoal);">
+        Made with 🐟 and ✏️ by Pencil Cat Academic Team &copy; 2026. All rights reserved.
+      </p>
+      <p style="font-size: 0.9rem; color: var(--pencil-gray); margin-top: 5px;">
+        🐾 Dedicated to IELTS 8.5 Master Cats.
+      </p>
+    </div>
+  </footer>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", function() {
+      // Load user data from Express REST API
+      loadDashboardData();
+
+      function loadDashboardData() {
+        fetch('/api/dashboard-data')
+        .then(res => {
+          if (!res.ok) throw new Error('Unauthorized');
+          return res.json();
+        })
+        .then(data => {
+          if (data.success) {
+            var user = data.user;
+            
+            // Display user info
+            document.getElementById("dash-user-name").textContent = user.name + " 🐾";
+            document.getElementById("dash-user-email").textContent = user.email;
+
+            // Update UI numbers
+            document.getElementById("stat-points-val").textContent = user.points;
+            document.getElementById("stat-lessons-count").textContent = user.completedLessons.length;
+
+            // Update Rank Badge
+            var rankBadge = document.getElementById("dashboard-rank-badge");
+            rankBadge.textContent = user.tier.toUpperCase() + " Member";
+            if (user.tier === "vip") {
+              rankBadge.style.backgroundColor = "var(--yellow-pencil)";
+            } else if (user.tier === "pro") {
+              rankBadge.style.backgroundColor = "var(--pink-pencil)";
+            } else {
+              rankBadge.style.backgroundColor = "var(--blue-pencil)";
+            }
+
+            // Update achievements badges case (remove .locked class)
+            if (user.badges.includes("ielts_kitten")) {
+              document.getElementById("badge-kitten").classList.remove("locked");
+            }
+            if (user.badges.includes("tuna_connoisseur")) {
+              document.getElementById("badge-tuna").classList.remove("locked");
+            }
+            if (user.badges.includes("ielts_master_cat")) {
+              document.getElementById("badge-master").classList.remove("locked");
+            }
+
+            // Update progress bar
+            var totalLessons = 3;
+            var progressVal = user.completedLessons.length;
+            var pct = Math.round((progressVal / totalLessons) * 100);
+            if (pct > 100) pct = 100;
+
+            document.getElementById("course-progress-bar").style.width = pct + "%";
+            document.getElementById("course-progress-text").textContent = progressVal + " / " + totalLessons + " Lessons (" + pct + "%)";
+
+            // Toggle Certificate box if completed or if certificates exist
+            if (pct >= 100 || user.certificates.includes("ielts_writing_task_2")) {
+              document.getElementById("cert-locked-box").style.display = "none";
+              document.getElementById("cert-unlocked-box").style.display = "grid";
+            }
+
+            // Toggle VIP Area Gating
+            if (user.tier === "vip") {
+              document.getElementById("vip-gated-box").style.display = "none";
+              document.getElementById("vip-allowed-content").style.display = "grid";
+
+              // Check previously booked sessions
+              document.querySelectorAll(".booking-btn").forEach(function(btn) {
+                var sessionInfo = btn.closest('div').querySelector('span').textContent;
+                if (user.bookedSessions.includes(sessionInfo)) {
+                  setBtnBooked(btn);
+                }
+              });
+            } else {
+              document.getElementById("vip-gated-box").style.display = "block";
+              document.getElementById("vip-allowed-content").style.display = "none";
+            }
+          }
+        })
+        .catch(() => {
+          localStorage.removeItem("ielts_logged_in");
+          window.location.href = "login.html";
+        });
+      }
+
+      function setBtnBooked(btn) {
+        btn.innerHTML = "Booked! ✅";
+        btn.className = "sketch-btn disabled";
+        btn.style.pointerEvents = "none";
+        btn.style.backgroundColor = "var(--mint-pencil)";
+      }
+
+      // Logout handler
+      document.getElementById("nav-logout").addEventListener("click", function(e) {
+        e.preventDefault();
+        fetch('/api/logout', { method: 'POST' })
+        .then(() => {
+          localStorage.removeItem("ielts_logged_in");
+          window.location.href = "login.html";
+        });
+      });
+
+      // Booking click listeners
+      document.querySelectorAll(".booking-btn").forEach(function(btn) {
+        btn.addEventListener("click", function(e) {
+          e.preventDefault();
+          var sessionInfo = this.closest('div').querySelector('span').textContent;
+
+          fetch('/api/book-session', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ session_info: sessionInfo })
+          })
+          .then(res => res.json())
+          .then(data => {
+            if (data.success) {
+              setBtnBooked(btn);
+              alert("🐾 Session scheduled! Details have been added to your calendar.");
+              loadDashboardData();
+            } else {
+              alert("😿 Booking failed: " + data.message);
+            }
+          })
+          .catch(() => alert("😿 Connection error booking session."));
+        });
+      });
+
+      // Animate graph bars height on load
+      setTimeout(function() {
+        document.querySelectorAll(".sketch-graph-bar").forEach(function(bar) {
+          var originalStyle = bar.getAttribute("style") || "";
+          var heightMatch = originalStyle.match(/height:\s*(\d+)%/);
+          if (heightMatch && heightMatch[1]) {
+            var targetHeight = heightMatch[1] + "%";
+            bar.style.height = "0%";
+            setTimeout(function() {
+              bar.style.height = targetHeight;
+            }, 100);
+          }
+        });
+      }, 200);
+
+    });
+  </script>
+</body>
+</html>

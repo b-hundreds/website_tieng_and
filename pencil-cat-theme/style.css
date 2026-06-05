@@ -1,0 +1,24 @@
+/*
+Theme Name: Pencil Cat IELTS LMS
+Theme URI: https://example.com/pencil-cat-ielts-lms
+Author: Antigravity AI
+Author URI: https://deepmind.google/
+Description: A premium, highly interactive IELTS LMS & Membership WordPress theme styled with hand-drawn pencil cats. Features custom Focus Mode, Ajax Faceted Search, and full Student Dashboard.
+Version: 1.0.0
+License: GNU General Public License v2 or later
+License URI: http://www.gnu.org/licenses/gpl-2.0.html
+Tags: custom-background, custom-logo, custom-menu, featured-images, translation-ready, lms, membership, education, cute
+Text Domain: pencil-cat-lms
+*/
+
+/* WordPress Core Required Styles */
+.aligncenter { display: block; margin: 0 auto; }
+.alignright { float: right; margin: 0 0 1em 1em; }
+.alignleft { float: left; margin: 0 1em 1em 0; }
+.wp-caption { background: #fff; border: 1px solid #f0f0f0; max-width: 96%; padding: 5px 3px 10px; text-align: center; }
+.wp-caption img { border: 0 none; height: auto; margin: 0; max-width: 98%; padding: 0; width: auto; }
+.wp-caption p.wp-caption-text { font-size: 11px; line-height: 17px; margin: 0; padding: 0 4px 5px; }
+.screen-reader-text { clip: rect(1px, 1px, 1px, 1px); position: absolute !important; height: 1px; width: 1px; overflow: hidden; }
+
+/* Import our cute design system stylesheet */
+@import url('assets/css/pencil-cat.css');
