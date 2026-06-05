@@ -47,8 +47,10 @@ function pencil_cat_lms_scripts() {
 	// Enqueue Auth scripts
 	wp_enqueue_script( 'pencil-cat-auth', get_template_directory_uri() . '/assets/js/auth.js', array( 'jquery' ), '1.0.0', true );
 	wp_localize_script( 'pencil-cat-auth', 'pencilCatAjax', array(
-		'ajaxurl' => admin_url( 'admin-ajax.php' ),
-		'nonce'   => wp_create_nonce( 'pencil_cat_nonce' )
+		'ajaxurl'        => admin_url( 'admin-ajax.php' ),
+		'nonce'          => wp_create_nonce( 'pencil_cat_nonce' ),
+		'googleClientId' => get_option( 'pencil_cat_google_client_id', '' ),
+		'facebookAppId'  => get_option( 'pencil_cat_facebook_app_id', '' ),
 	) );
 }
 add_action( 'wp_enqueue_scripts', 'pencil_cat_lms_scripts' );
@@ -746,6 +748,125 @@ function pencil_cat_ajax_login() {
 }
 add_action( 'wp_ajax_nopriv_pencil_cat_login', 'pencil_cat_ajax_login' );
 
+// 9g-2. AJAX: Secure Social Login Handler
+function pencil_cat_ajax_social_login() {
+	check_ajax_referer( 'pencil_cat_nonce', 'nonce' );
+
+	$provider = sanitize_text_field( $_POST['provider'] );
+	$token    = isset( $_POST['token'] ) ? sanitize_text_field( $_POST['token'] ) : '';
+	$is_mock  = isset( $_POST['is_mock'] ) && $_POST['is_mock'] === 'true';
+
+	if ( empty( $provider ) ) {
+		wp_send_json_error( array( 'message' => 'Provider is required!' ) );
+	}
+
+	$email = '';
+	$name  = '';
+
+	if ( $is_mock ) {
+		// Mock social login is restricted to prevent security issues on non-mock accounts
+		$mock_email = isset( $_POST['email'] ) ? sanitize_email( $_POST['email'] ) : '';
+		$mock_name  = isset( $_POST['name'] ) ? sanitize_text_field( $_POST['name'] ) : 'Mock Social User';
+
+		if ( empty( $mock_email ) || ! str_ends_with( $mock_email, '@ieltscat.com' ) ) {
+			wp_send_json_error( array( 'message' => 'Invalid mock email. Must end with @ieltscat.com' ) );
+		}
+
+		$email = $mock_email;
+		$name  = $mock_name;
+	} else {
+		if ( empty( $token ) ) {
+			wp_send_json_error( array( 'message' => 'Token is required for social login!' ) );
+		}
+
+		if ( $provider === 'google' ) {
+			$url = 'https://www.googleapis.com/oauth2/v3/userinfo?access_token=';
+			if ( strpos( $token, '.' ) !== false ) {
+				$url = 'https://oauth2.googleapis.com/tokeninfo?id_token=';
+			}
+			$response = wp_remote_get( $url . urlencode( $token ) );
+			if ( is_wp_error( $response ) ) {
+				wp_send_json_error( array( 'message' => 'Failed to verify Google token.' ) );
+			}
+			$body = wp_remote_retrieve_body( $response );
+			$data = json_decode( $body, true );
+
+			if ( ! isset( $data['email'] ) ) {
+				wp_send_json_error( array( 'message' => 'Invalid Google token.' ) );
+			}
+			$email = sanitize_email( $data['email'] );
+			$name  = isset( $data['name'] ) ? sanitize_text_field( $data['name'] ) : explode( '@', $email )[0];
+		} elseif ( $provider === 'facebook' ) {
+			$response = wp_remote_get( 'https://graph.facebook.com/me?fields=id,name,email&access_token=' . urlencode( $token ) );
+			if ( is_wp_error( $response ) ) {
+				wp_send_json_error( array( 'message' => 'Failed to verify Facebook token.' ) );
+			}
+			$body = wp_remote_retrieve_body( $response );
+			$data = json_decode( $body, true );
+
+			if ( ! isset( $data['email'] ) ) {
+				wp_send_json_error( array( 'message' => 'Invalid Facebook token or email permission not granted.' ) );
+			}
+			$email = sanitize_email( $data['email'] );
+			$name  = isset( $data['name'] ) ? sanitize_text_field( $data['name'] ) : explode( '@', $email )[0];
+		} else {
+			wp_send_json_error( array( 'message' => 'Unsupported provider.' ) );
+		}
+	}
+
+	$user = get_user_by( 'email', $email );
+
+	if ( $user ) {
+		// Secure existing user check
+		$user_social_prov = get_user_meta( $user->ID, '_social_provider', true );
+		if ( empty( $user_social_prov ) ) {
+			if ( $is_mock ) {
+				wp_send_json_error( array( 'message' => 'Cannot log in to a standard account using mock social login.' ) );
+			}
+			// Link provider for verified OAuth user
+			update_user_meta( $user->ID, '_social_provider', $provider );
+		} elseif ( $user_social_prov !== $provider ) {
+			wp_send_json_error( array( 'message' => 'This email is already associated with another login method.' ) );
+		}
+	} else {
+		// Register new user
+		$username = sanitize_user( current( explode( '@', $email ) ) );
+		if ( username_exists( $username ) ) {
+			$username = $username . '_' . time();
+		}
+		// Generate cryptographically secure random password
+		$random_password = wp_generate_password( 24, true, true );
+		$user_id = wp_create_user( $username, $random_password, $email );
+
+		if ( is_wp_error( $user_id ) ) {
+			wp_send_json_error( array( 'message' => 'Registration failed: ' . $user_id->get_error_message() ) );
+		}
+
+		$user = get_user_by( 'id', $user_id );
+		wp_update_user( array(
+			'ID'           => $user_id,
+			'display_name' => $name,
+			'role'         => 'ielts_free',
+		) );
+
+		update_user_meta( $user_id, '_membership_tier', 'free' );
+		update_user_meta( $user_id, 'ielts_points', 0 );
+		update_user_meta( $user_id, 'ielts_badges', array() );
+		update_user_meta( $user_id, '_social_provider', $provider );
+	}
+
+	// Sign user in securely
+	wp_set_current_user( $user->ID );
+	wp_set_auth_cookie( $user->ID, true );
+
+	wp_send_json_success( array(
+		'message'  => 'Successfully signed in via ' . ucfirst( $provider ) . '! 🐾',
+		'redirect' => home_url( '/dashboard' ),
+	) );
+}
+add_action( 'wp_ajax_nopriv_pencil_cat_social_login', 'pencil_cat_ajax_social_login' );
+add_action( 'wp_ajax_pencil_cat_social_login', 'pencil_cat_ajax_social_login' );
+
 // 9h. AJAX: Update Profile
 function pencil_cat_ajax_update_profile() {
 	check_ajax_referer( 'pencil_cat_nonce', 'nonce' );
@@ -1341,6 +1462,16 @@ function pencil_cat_register_settings() {
 		'sanitize_callback' => 'sanitize_text_field',
 		'default'           => 'cat_nip_security_token',
 	) );
+	register_setting( 'pencil_cat_settings_group', 'pencil_cat_google_client_id', array(
+		'type'              => 'string',
+		'sanitize_callback' => 'sanitize_text_field',
+		'default'           => '',
+	) );
+	register_setting( 'pencil_cat_settings_group', 'pencil_cat_facebook_app_id', array(
+		'type'              => 'string',
+		'sanitize_callback' => 'sanitize_text_field',
+		'default'           => '',
+	) );
 }
 add_action( 'admin_init', 'pencil_cat_register_settings' );
 
@@ -1378,6 +1509,24 @@ function pencil_cat_settings_page_html() {
 						<td>
 							<input name="pencil_cat_cloudflare_secret_key" type="password" id="pencil_cat_cloudflare_secret_key" value="<?php echo esc_attr( get_option( 'pencil_cat_cloudflare_secret_key', 'cat_nip_security_token' ) ); ?>" class="regular-text" style="border: 2px solid #222; border-radius: 4px;" />
 							<p class="description"><?php esc_html_e( 'Used to sign secure URLs for Cloudflare Stream video token generation. Default is cat_nip_security_token.', 'pencil-cat-lms' ); ?></p>
+						</td>
+					</tr>
+					<tr>
+						<th scope="row">
+							<label for="pencil_cat_google_client_id"><strong><?php esc_html_e( 'Google Client ID:', 'pencil-cat-lms' ); ?></strong></label>
+						</th>
+						<td>
+							<input name="pencil_cat_google_client_id" type="text" id="pencil_cat_google_client_id" value="<?php echo esc_attr( get_option( 'pencil_cat_google_client_id', '' ) ); ?>" class="regular-text" style="border: 2px solid #222; border-radius: 4px;" />
+							<p class="description"><?php esc_html_e( 'Google OAuth 2.0 Client ID for Google Sign-In.', 'pencil-cat-lms' ); ?></p>
+						</td>
+					</tr>
+					<tr>
+						<th scope="row">
+							<label for="pencil_cat_facebook_app_id"><strong><?php esc_html_e( 'Facebook App ID:', 'pencil-cat-lms' ); ?></strong></label>
+						</th>
+						<td>
+							<input name="pencil_cat_facebook_app_id" type="text" id="pencil_cat_facebook_app_id" value="<?php echo esc_attr( get_option( 'pencil_cat_facebook_app_id', '' ) ); ?>" class="regular-text" style="border: 2px solid #222; border-radius: 4px;" />
+							<p class="description"><?php esc_html_e( 'Facebook Developer App ID for Facebook Login.', 'pencil-cat-lms' ); ?></p>
 						</td>
 					</tr>
 				</tbody>

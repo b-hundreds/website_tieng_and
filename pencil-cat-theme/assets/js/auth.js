@@ -433,4 +433,123 @@ jQuery(document).ready(function($) {
         }
     });
 
+    // ==========================================================================
+    // 10. SOCIAL LOGIN INTEGRATION (GOOGLE & FACEBOOK)
+    // ==========================================================================
+    var googleTokenClient;
+
+    // Load Google Identity Services SDK if Client ID is configured
+    if (pencilCatAjax.googleClientId) {
+        $.getScript('https://accounts.google.com/gsi/client', function() {
+            if (typeof google !== 'undefined' && google.accounts && google.accounts.oauth2) {
+                googleTokenClient = google.accounts.oauth2.initTokenClient({
+                    client_id: pencilCatAjax.googleClientId,
+                    scope: 'email profile openid',
+                    callback: function(tokenResponse) {
+                        if (tokenResponse && tokenResponse.access_token) {
+                            loginSocialUser('google', tokenResponse.access_token, false);
+                        }
+                    }
+                });
+            }
+        });
+    }
+
+    // Load Facebook SDK if App ID is configured
+    if (pencilCatAjax.facebookAppId) {
+        $('body').append('<div id="fb-root"></div>');
+        $.getScript('https://connect.facebook.net/en_US/sdk.js', function() {
+            window.fbAsyncInit = function() {
+                FB.init({
+                    appId      : pencilCatAjax.facebookAppId,
+                    cookie     : true,
+                    xfbml      : true,
+                    version    : 'v18.0'
+                });
+            };
+        });
+    }
+
+    // Click handlers for Google login & registration
+    $(document).on('click', '#btn-google-login, #btn-google-reg', function(e) {
+        e.preventDefault();
+        if (pencilCatAjax.googleClientId && googleTokenClient) {
+            googleTokenClient.requestAccessToken();
+        } else {
+            // Fallback to secure mock login on local env
+            var isReg = $(this).attr('id') === 'btn-google-reg';
+            var email = isReg ? "google_cat@ieltscat.com" : "google_neko@ieltscat.com";
+            var name = isReg ? "Google Cat" : "Google Neko";
+            loginSocialUser('google', null, true, email, name);
+        }
+    });
+
+    // Click handlers for Facebook login & registration
+    $(document).on('click', '#btn-facebook-login, #btn-facebook-reg', function(e) {
+        e.preventDefault();
+        if (pencilCatAjax.facebookAppId && typeof FB !== 'undefined') {
+            FB.login(function(response) {
+                if (response.authResponse) {
+                    loginSocialUser('facebook', response.authResponse.accessToken, false);
+                } else {
+                    showToast("😿 Facebook login canceled.", "error");
+                }
+            }, {scope: 'email,public_profile'});
+        } else {
+            // Fallback to secure mock login on local env
+            var isReg = $(this).attr('id') === 'btn-facebook-reg';
+            var email = isReg ? "fb_tiger@ieltscat.com" : "facebook_kitty@ieltscat.com";
+            var name = isReg ? "Facebook Tiger" : "Facebook Kitty";
+            loginSocialUser('facebook', null, true, email, name);
+        }
+    });
+
+    // Core social login AJAX execution
+    function loginSocialUser(provider, token, isMock, email, name) {
+        showToast("🔗 Connecting to social authentication...", "success");
+
+        $.ajax({
+            url: pencilCatAjax.ajaxurl,
+            type: 'POST',
+            dataType: 'json',
+            data: {
+                action: 'pencil_cat_social_login',
+                nonce: pencilCatAjax.nonce,
+                provider: provider,
+                token: token,
+                is_mock: isMock ? 'true' : 'false',
+                email: email,
+                name: name
+            },
+            success: function(response) {
+                if (response.success) {
+                    showToast("🎉 " + response.data.message, "success");
+                    setTimeout(function() {
+                        window.location.href = response.data.redirect;
+                    }, 1000);
+                } else {
+                    showToast("😿 " + response.data.message, "error");
+                }
+            },
+            error: function() {
+                showToast("😿 Social login request failed.", "error");
+            }
+        });
+    }
+
+    // Notification helper: Toast display
+    function showToast(message, type) {
+        var toast = $('#auth-toast');
+        if (toast.length) {
+            $('#toast-icon').text(type === 'error' ? '❌' : '✅');
+            $('#toast-message').text(message);
+            toast.addClass('show');
+            setTimeout(function() {
+                toast.removeClass('show');
+            }, 3500);
+        } else {
+            alert(message);
+        }
+    }
+
 });

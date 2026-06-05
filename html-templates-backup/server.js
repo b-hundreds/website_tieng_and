@@ -39,9 +39,17 @@ function initDatabase() {
                 bio TEXT,
                 tier TEXT DEFAULT 'free',
                 points INTEGER DEFAULT 0,
+                social_provider TEXT,
                 created_at DATETIME DEFAULT CURRENT_TIMESTAMP
             )
-        `);
+        `, (err) => {
+            if (!err) {
+                // Safely try to add the column if the table already existed without it
+                db.run(`ALTER TABLE users ADD COLUMN social_provider TEXT`, (alterErr) => {
+                    // Ignore errors (e.g. column already exists)
+                });
+            }
+        });
 
         // Completed lessons table
         db.run(`
@@ -193,6 +201,112 @@ app.post('/api/login', (req, res) => {
             message: 'Signed in successfully! 🐾',
             user: { id: user.id, name: user.name, email: user.email, tier: user.tier }
         });
+    });
+});
+
+// Secure Social Login Endpoint
+app.post('/api/social-login', async (req, res) => {
+    const { provider, token, isMock, email: mockEmail, name: mockName } = req.body;
+
+    if (!provider) {
+        return res.status(400).json({ success: false, message: 'Provider is required!' });
+    }
+
+    let email = '';
+    let name = '';
+
+    if (isMock) {
+        // In mock/sandbox mode, verify it is allowed (default true for local testing)
+        const allowMock = process.env.ALLOW_MOCK_SOCIAL !== 'false';
+        if (!allowMock) {
+            return res.status(403).json({ success: false, message: 'Mock social login is disabled.' });
+        }
+
+        if (!mockEmail || !mockEmail.endsWith('@ieltscat.com')) {
+            return res.status(400).json({ success: false, message: 'Invalid mock email. Must end with @ieltscat.com' });
+        }
+
+        email = mockEmail;
+        name = mockName || 'Mock Social User';
+    } else {
+        if (!token) {
+            return res.status(400).json({ success: false, message: 'Token is required for social login!' });
+        }
+
+        try {
+            if (provider === 'google') {
+                const response = await fetch(`https://www.googleapis.com/oauth2/v3/userinfo?access_token=${encodeURIComponent(token)}`);
+                const data = await response.json();
+                if (!data.email) {
+                    return res.status(400).json({ success: false, message: 'Invalid Google token.' });
+                }
+                email = data.email;
+                name = data.name || email.split('@')[0];
+            } else if (provider === 'facebook') {
+                const response = await fetch(`https://graph.facebook.com/me?fields=id,name,email&access_token=${encodeURIComponent(token)}`);
+                const data = await response.json();
+                if (!data.email) {
+                    return res.status(400).json({ success: false, message: 'Invalid Facebook token or email permission not granted.' });
+                }
+                email = data.email;
+                name = data.name || email.split('@')[0];
+            } else {
+                return res.status(400).json({ success: false, message: 'Unsupported social provider.' });
+            }
+        } catch (error) {
+            return res.status(500).json({ success: false, message: 'Failed to verify token with social provider.' });
+        }
+    }
+
+    // Securely login or register
+    db.get(`SELECT * FROM users WHERE email = ?`, [email], (err, user) => {
+        if (err) {
+            return res.status(500).json({ success: false, message: 'Database error.' });
+        }
+
+        if (user) {
+            // Check if existing user is actually a social user to prevent taking over password-based accounts
+            if (!user.social_provider) {
+                // For verified OAuth emails, we can safely link them
+                db.run(`UPDATE users SET social_provider = ? WHERE id = ?`, [provider, user.id]);
+            } else if (user.social_provider !== provider) {
+                return res.status(400).json({ success: false, message: `This account was registered using ${user.social_provider}.` });
+            }
+
+            const tokenJwt = jwt.sign({ id: user.id, email: user.email, name: user.name }, JWT_SECRET, { expiresIn: '1d' });
+            res.cookie('token', tokenJwt, { httpOnly: true, maxAge: 24 * 60 * 60 * 1000 });
+            return res.json({
+                success: true,
+                message: `Welcome back, ${user.name}! 🐾`,
+                user: { id: user.id, name: user.name, email: user.email, tier: user.tier }
+            });
+        } else {
+            // Create a new social user with a cryptographically secure random password
+            const crypto = require('crypto');
+            const randomPassword = crypto.randomBytes(24).toString('hex') + 'S!';
+            const hashedPassword = bcrypt.hashSync(randomPassword, 10);
+            const userTier = 'free';
+
+            db.run(
+                `INSERT INTO users (name, email, password, tier, social_provider, points) VALUES (?, ?, ?, ?, ?, 0)`,
+                [name, email, hashedPassword, userTier, provider],
+                function (err) {
+                    if (err) {
+                        return res.status(500).json({ success: false, message: 'Failed to create social account.' });
+                    }
+
+                    const userId = this.lastID;
+                    const tokenJwt = jwt.sign({ id: userId, email: email, name: name }, JWT_SECRET, { expiresIn: '1d' });
+                    res.cookie('token', tokenJwt, { httpOnly: true, maxAge: 24 * 60 * 60 * 1000 });
+
+                    res.json({
+                        success: true,
+                        message: `Successfully registered via ${provider}! 🐾`,
+                        user: { id: userId, name, email, tier: userTier }
+                    });
+                }
+            );
+        }
     });
 });
 

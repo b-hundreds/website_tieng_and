@@ -274,41 +274,38 @@
       });
     });
 
-    // Social Registration
+    // Social Registration Integration
     ["btn-google-reg", "btn-facebook-reg"].forEach(function(id) {
       document.getElementById(id).addEventListener("click", function() {
+        var provider = id.includes("google") ? "google" : "facebook";
         var email = id.includes("google") ? "google_cat@ieltscat.com" : "fb_tiger@ieltscat.com";
         var name = id.includes("google") ? "Google Cat" : "Facebook Tiger";
         showToast("🔗 Registering via Social Account...", "success");
 
-        fetch('/api/register', {
+        fetch('/api/social-login', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ name: name, email: email, password: "socialSecurePassword123!", tier: "free" })
+          body: JSON.stringify({
+            provider: provider,
+            token: null,
+            isMock: true,
+            email: email,
+            name: name
+          })
         })
         .then(res => res.json())
-        .then(regData => {
-          if (!regData.success && regData.message.includes('registered')) {
-            return fetch('/api/login', {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({ email: email, password: "socialSecurePassword123!", remember: true })
-            }).then(res => res.json());
-          }
-          return regData;
-        })
         .then(data => {
           if (data.success) {
             localStorage.setItem("ielts_logged_in", "true");
-            localStorage.setItem("ielts_user_name", name);
-            localStorage.setItem("ielts_user_email", email);
-            localStorage.setItem("ielts_tier", data.user ? data.user.tier : "free");
+            localStorage.setItem("ielts_user_name", data.user.name);
+            localStorage.setItem("ielts_user_email", data.user.email);
+            localStorage.setItem("ielts_tier", data.user.tier);
             window.location.href = "dashboard.html";
           } else {
             showToast("😿 " + data.message, "error");
           }
         })
-        .catch(() => showToast("😿 Social login failed.", "error"));
+        .catch(() => showToast("😿 Social registration failed.", "error"));
       });
     });
 
